@@ -28,11 +28,11 @@ For the climate, I see three options, and I tested them today. Option A: several
 
 ---
 
-## სლაიდი 4: Related systems (tips from Lin)
+## სლაიდი 4: Related systems: what they do and how mine differs
 
-Lin told me about two systems. DHIS2 is for ministries of health. It adds climate data to districts and makes forecasts. DART is a forecast system for dengue in Viet Nam. My system is different: it prepares open data for researchers who build their own models, and it shows where every number comes from.
+Lin told me about DHIS2 and DART, and today I looked at them in more detail. DHIS2 has a climate app and a modelling platform called Chap. They are made for ministries of health and use the country's own DHIS2 data. DART is a dengue forecast system in Viet Nam. Its data part, the DART-Pipeline, is the closest to my work: it downloads climate and population data and aggregates them to districts. But it does not join the case data, it has no lags and it does not handle gaps. It is a command line tool. My system joins cases, climate and population in one table, shows gaps, compares sources, and works with a form and natural language. I will describe this in detail in the related work chapter.
 
-(Lin-მა ორი სისტემა მირჩია. DHIS2 ჯანდაცვის სამინისტროებისთვისაა. ის კლიმატის მონაცემებს რაიონებს უმატებს და პროგნოზებს აკეთებს. DART ვიეტნამში დენგეს პროგნოზის სისტემაა. ჩემი სისტემა განსხვავდება: ის ღია მონაცემებს ამზადებს მკვლევრებისთვის, რომლებიც საკუთარ მოდელებს აგებენ, და აჩვენებს, საიდან მოდის თითოეული რიცხვი.)
+(Lin-მა DHIS2 და DART მირჩია, და დღეს უფრო დეტალურად ვნახე. DHIS2-ს აქვს კლიმატის აპი და მოდელირების პლატფორმა, სახელად Chap. ისინი ჯანდაცვის სამინისტროებისთვისაა და ქვეყნის საკუთარ DHIS2-ის მონაცემებს იყენებს. DART ვიეტნამში დენგეს პროგნოზის სისტემაა. მისი მონაცემების ნაწილი, DART-Pipeline, ჩემს სამუშაოსთან ყველაზე ახლოსაა: ის კლიმატისა და მოსახლეობის მონაცემებს ჩამოტვირთავს და რაიონებზე აგრეგირებს. მაგრამ შემთხვევების მონაცემებს არ აერთიანებს, lag-ები არ აქვს და ხარვეზებს არ ამუშავებს. ეს ბრძანების სტრიქონის ხელსაწყოა. ჩემი სისტემა შემთხვევებს, კლიმატსა და მოსახლეობას ერთ ცხრილში აერთიანებს, ხარვეზებს აჩვენებს, წყაროებს ადარებს და ფორმითა და ბუნებრივი ენით მუშაობს. ამას დეტალურად მონათესავე ნაშრომების თავში აღვწერ.)
 
 ---
 
