@@ -62,9 +62,9 @@ This is my plan until the submission. I plan about two weeks for each part, and 
 
 ## სლაიდი 8: Registration form: title
 
-For the form I also need the title. I have three proposals. Which one do you like, or should I change it?
+For the form I also need the title. I have three proposals, each in English and in German, because the thesis will be in German. Which one do you like, or should I change it?
 
-(ფორმისთვის სათაურიც მჭირდება. სამი შეთავაზება მაქვს. რომელი მოგწონთ, თუ შევცვალო?)
+(ფორმისთვის სათაურიც მჭირდება. სამი შეთავაზება მაქვს, თითოეული ინგლისურად და გერმანულად, რადგან ნაშრომი გერმანულად იქნება. რომელი მოგწონთ, თუ შევცვალო?)
 
 ---
 
