@@ -70,9 +70,9 @@ For the form I also need the title. I have three proposals. Which one do you lik
 
 ## სლაიდი 9: Questions for you
 
-Here are all my questions together. If we do not have time for all of them, the first one, the title, is the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
+Here are my questions. First, the title, because I need it for the registration. Second, the climate per province: I want to start with option C and later do option B. I start with Thailand, and then I use the same method for the other countries. Third, missing data: my system shows where data is missing, but it does not fill the gaps. Filling them would change the data, so the researcher should decide. Is that okay? Fourth, the structure of the thesis: I want to describe the related systems after the requirements chapter, because then I can compare each system with my requirements. And fifth: should I build the regional data for all thirty countries, or are a few examples enough?
 
-(აქ ყველა ჩემი კითხვაა ერთად. თუ ყველასთვის დრო არ გვექნება, პირველი, სათაური, რეგისტრაციისთვის ყველაზე მნიშვნელოვანია. ბოლო კითხვა ახალია: რეგიონული მონაცემები ყველა ოცდაათი ქვეყნისთვის ავაწყო, თუ რამდენიმე მაგალითი საკმარისია?)
+(აქ ჩემი კითხვებია. პირველი, სათაური, რადგან რეგისტრაციისთვის მჭირდება. მეორე, კლიმატი პროვინციების მიხედვით: მინდა ვარიანტი C-თი დავიწყო და მოგვიანებით ვარიანტი B გავაკეთო. ტაილანდით ვიწყებ, მერე იმავე მეთოდს სხვა ქვეყნებისთვის გამოვიყენებ. მესამე, მონაცემების ხარვეზები: ჩემი სისტემა აჩვენებს, სად აკლია მონაცემები, მაგრამ ხარვეზებს არ ავსებს. შევსება მონაცემებს შეცვლიდა, ამიტომ მკვლევარმა უნდა გადაწყვიტოს. მისაღებია? მეოთხე, ნაშრომის სტრუქტურა: მსგავსი სისტემების აღწერა მოთხოვნების თავის შემდეგ მინდა, რადგან მაშინ თითოეულ სისტემას ჩემს მოთხოვნებს შევადარებ. და მეხუთე: რეგიონული მონაცემები ყველა ოცდაათი ქვეყნისთვის ავაწყო, თუ რამდენიმე მაგალითი საკმარისია?)
 
 ---
 
