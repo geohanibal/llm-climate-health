@@ -68,23 +68,15 @@ For the form I also need the title. I have three proposals. Which one do you lik
 
 ---
 
-## სლაიდი 9: Thesis format: what I found, what I ask
+## სლაიდი 9: Questions for you
 
-About the format. I will write the thesis in German. The examination rules allow German or English. I did not find rules for the length, the citation style or a template. Do you have a template or a page number in mind? Also, only the PDF goes to the examiners, not the code. Is it okay if I put a link to GitHub or Zenodo in the thesis?
+Here are all my questions together. If we do not have time for all of them, the first one, the title, is the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
 
-(ფორმატის შესახებ. ნაშრომს გერმანულად დავწერ. საგამოცდო წესები გერმანულსაც და ინგლისურსაც უშვებს. მოცულობის, ციტირების სტილისა და შაბლონის წესები ვერ ვიპოვე. გაქვთ შაბლონი ან გვერდების რაოდენობა მხედველობაში? ასევე, შემფასებლებთან მხოლოდ PDF მიდის და არა კოდი. მისაღებია, თუ ნაშრომში GitHub-ის ან Zenodo-ს ბმულს ჩავსვამ?)
-
----
-
-## სლაიდი 10: Questions for you
-
-Here are all my questions together. If we do not have time for all of them, the first three are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
-
-(აქ ყველა ჩემი კითხვაა ერთად. თუ ყველასთვის დრო არ გვექნება, პირველი სამი რეგისტრაციისთვის ყველაზე მნიშვნელოვანია. ბოლო კითხვა ახალია: რეგიონული მონაცემები ყველა ოცდაათი ქვეყნისთვის ავაწყო, თუ რამდენიმე მაგალითი საკმარისია?)
+(აქ ყველა ჩემი კითხვაა ერთად. თუ ყველასთვის დრო არ გვექნება, პირველი, სათაური, რეგისტრაციისთვის ყველაზე მნიშვნელოვანია. ბოლო კითხვა ახალია: რეგიონული მონაცემები ყველა ოცდაათი ქვეყნისთვის ავაწყო, თუ რამდენიმე მაგალითი საკმარისია?)
 
 ---
 
-## სლაიდი 11: Thank you
+## სლაიდი 10: Thank you
 
 Thank you very much. My next steps are: register the thesis, finish the province table, and read the new papers. I will write down what we decided and send it by email to you, Peter and Lin.
 

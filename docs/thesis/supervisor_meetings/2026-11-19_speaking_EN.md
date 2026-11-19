@@ -52,18 +52,12 @@ For the form I also need the title. I have three proposals. Which one do you lik
 
 ---
 
-## Slide 9: Thesis format: what I found, what I ask
+## Slide 9: Questions for you
 
-About the format. I will write the thesis in German. The examination rules allow German or English. I did not find rules for the length, the citation style or a template. Do you have a template or a page number in mind? Also, only the PDF goes to the examiners, not the code. Is it okay if I put a link to GitHub or Zenodo in the thesis?
-
----
-
-## Slide 10: Questions for you
-
-Here are all my questions together. If we do not have time for all of them, the first three are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
+Here are all my questions together. If we do not have time for all of them, the first one, the title, is the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
 
 ---
 
-## Slide 11: Thank you
+## Slide 10: Thank you
 
 Thank you very much. My next steps are: register the thesis, finish the province table, and read the new papers. I will write down what we decided and send it by email to you, Peter and Lin.
