@@ -12,13 +12,13 @@ Thank you for meeting me. I want to show what I did since our meeting on 2 Novem
 
 ## Slide 2: Regional dengue data: Thailand and three more countries
 
-First, regional data. I checked if it is possible. OpenDengue has monthly dengue data for every province in Thailand, from 1993 to 2022. Thirty countries have monthly or weekly regional data. Lin showed me the province borders on HDX: 77 provinces, with an open licence. I also found that a new province, Bueng Kan, started in 2011. So I need the same step as Suttirat: merge Bueng Kan with Nong Khai. The province table is now ready. After merging Bueng Kan into Nong Khai, my table has exactly 18,240 province-months, the same number as in the Suttirat paper. In total, thirty countries in OpenDengue have monthly or weekly data per region, so it is possible for all of them. So far I built four: Thailand, and Lao PDR, Sri Lanka and El Salvador, because there the data is monthly and the borders match the map. The other countries need extra decisions, for example weekly data or borders that changed. Should I do all thirty countries, or are a few examples enough for the thesis?
+First, regional data. I checked if it is possible. OpenDengue has monthly dengue data for every province in Thailand, from 1993 to 2022. Lin showed me the province borders on HDX: 77 provinces, with an open licence. I also found that a new province, Bueng Kan, started in 2011. So I need the same step as Suttirat: merge Bueng Kan with Nong Khai. The province table is now ready. For 2003 to 2022, the same years as in the Suttirat paper, my table has exactly 18,240 province-months, the same number as in their paper. In total, thirty countries in OpenDengue have monthly or weekly data per region. So far I prepared four: Thailand, Lao PDR, Sri Lanka and El Salvador, because there the data is monthly and the borders match the map. The other countries need extra decisions, for example weekly data or borders that changed.
 
 ---
 
 ## Slide 3: Regional climate and population: my plan
 
-For the climate, I see three options, and I tested them today. Option A: several points in each province. But my test shows it is too expensive: ten points for twenty years cost more than one thousand API calls, so all of Thailand would need about seven days. Option B: one download of the ERA5 monthly grid from Copernicus, and a weighted mean per province, like Lowe and Colón-González. This is the best. Option C: one point per province. This fits in one day. So I want to start with C, and then build B. For population, WorldPop has open data from 2015. Before 2015 is still open.
+For the climate, I see three options, and I tested them today. Option A: several points in each province. But my test shows it is too expensive: ten points for twenty years cost more than one thousand API calls, so all of Thailand would need about seven days. Option B: one download of the ERA5 monthly grid from Copernicus, and a weighted mean per province, like Lowe and Colón-González. This is the best. Option C: one point per province. This fits in one day. So I want to start with C, and then build B. For population, WorldPop has open data from 2015. For the official Thai registry I did not find a licence. Before 2015 is still open.
 
 ---
 
@@ -30,7 +30,7 @@ Lin told me about DHIS2 and DART, and today I looked at them in more detail. DHI
 
 ## Slide 5: Literature: skills gap and new papers
 
-Last time you asked for a source that researchers lack data skills. The best study I found is a survey by Boylan and colleagues: 262 people in 54 low- and middle-income countries, and about half of them are researchers or data analysts. They report a lack of data science skills. A second study shows the same for public health staff in the US, but these are not researchers. Both studies do not measure programming alone, and the survey is not representative. So I use them only as support. I also added a fourth paper to the draft: Colón-González and colleagues, dengue in Viet Nam. It shows the same steps. The province borders in Viet Nam changed several times, so they used the 2008 borders for all years. This is the same problem as Bueng Kan in Thailand. The DART-Pipeline paper says that researchers do complex and time-consuming preprocessing steps by hand. This is the main support for my motivation. Next, I want to add a paper about another disease, for example malaria. This would also help for case study 2.
+Last time you asked for a source that researchers lack data skills. The best study I found is a survey by Boylan and colleagues: 262 people in 54 low- and middle-income countries, and about half of them are researchers or data analysts. They report a lack of data science skills. A second study shows the same for public health staff in the US, but these are not researchers. Neither study measures programming alone, and the survey is not representative. So I use them only as support. I also added a fourth paper to the draft: Colón-González and colleagues, dengue in Viet Nam. It shows the same steps. The province borders in Viet Nam changed several times, so they used the 2008 borders for all years. This is the same problem as Bueng Kan in Thailand. The DART-Pipeline paper says that researchers do complex and time-consuming preprocessing steps by hand. This is the main support for my motivation. Next, I want to add a paper about another disease, for example malaria. This would also help for case study 2.
 
 ---
 
@@ -60,4 +60,4 @@ Here are my questions. First, the title, because I need it for the registration.
 
 ## Slide 10: Thank you
 
-Thank you very much. My next steps are: register the thesis, finish the province table, and read the new papers. I will write down what we decided and send it by email to you, Peter and Lin.
+Thank you very much. My next steps are: register the thesis, build the regional climate and population data, and read the new papers. I will write down what we decided and send it by email to you, Peter and Lin.
