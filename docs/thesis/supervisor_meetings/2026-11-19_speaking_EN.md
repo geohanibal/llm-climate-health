@@ -42,7 +42,7 @@ Now the registration. I think I am ready. The system works, the requirements com
 
 ## Slide 7: Plan until submission (proposal)
 
-This is my plan until the submission. I plan about two weeks for each part, and I do not count the Christmas break. In the first two weeks of December I finish the regional data and measure the time for case study 1. Before and after Christmas I do case studies 2 and 3 and the related work. In January I write all chapters, so I have a full first draft. At the end of January or in early February I revise and submit. Then the reviews and the colloquium can still happen in the winter semester. The official limit of sixteen weeks stays as a buffer. I think three short meetings are enough, and small questions I can ask by email. Does this plan look realistic to you?
+This is my plan until the submission. I plan about two weeks for each part, and I do not count the Christmas break. In the first two weeks of December I finish the regional data. For case study 1, I measure the time for each step, by hand and with my system, and I write down which skills each step needs. Before and after Christmas I do case studies 2 and 3 and the related work. There I also test DART-Pipeline for the climate part, because it is the closest system. In January I write all chapters, so I have a full first draft. At the end of January or in early February I revise and submit. Then the reviews and the colloquium can still happen in the winter semester. The official limit of sixteen weeks stays as a buffer. I think three short meetings are enough, and small questions I can ask by email. Does this plan look realistic to you?
 
 ---
 
