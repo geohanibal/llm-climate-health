@@ -30,7 +30,7 @@ Lin told me about DHIS2 and DART, and today I looked at them in more detail. DHI
 
 ## Slide 5: Literature: skills gap and new papers
 
-Last time you said I need a source for the skills gap. I found two studies. They show a lack of data science skills in health. But they do not measure programming alone, so in the draft I write data science skills. I also added a fourth paper to the draft: Colón-González and colleagues, dengue in Viet Nam. It shows the same steps, and they also had to fix changing borders: they froze the borders at 2008. The DART-Pipeline paper says that researchers do complex and time-consuming preprocessing steps by hand. This supports my motivation. A malaria paper from Mozambique is next on my reading list.
+Last time you said I need a source for the skills gap. I found two studies. They show a lack of data science skills in health. But they do not measure programming alone, so in the draft I write data science skills. I also added a fourth paper to the draft: Colón-González and colleagues, dengue in Viet Nam. It shows the same steps, and they also had to fix changing borders: they froze the borders at 2008. The DART-Pipeline paper says that researchers do complex and time-consuming preprocessing steps by hand. This supports my motivation. Next, I want to add a paper about another disease, for example malaria. This would also help for case study 2.
 
 ---
 
