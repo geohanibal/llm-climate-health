@@ -113,8 +113,18 @@ governmental public health workforce, Rajamani et al.\ (2026, Abstract) report
 data-related/technical skills gaps}. Programming skills are not measured
 separately in either study; for researchers without such skills, the workflow
 described is nevertheless an obstacle \todo{check quotes in the PDF}.
-Existing tools cover these steps only partially
-\todo{Related work: Copernicus CDS, Google Earth Engine, DHIS2 Climate \& Health, IRI ENACTS -- substantiate from official documentation}.
+Dasgupta et al.\ (2025) likewise state that researchers \enquote{potentially apply
+complex and time-consuming preprocessing steps manually} (Introduction) and that
+\enquote{Current tools for the integration of multiple data sources are often limited
+to one data type or rely on proprietary data and software} (Abstract).
+Colón-González et al.\ (2021) also name \enquote{the common mismatch of scales between
+climate data outputs and data used for decision-making} as an obstacle (p.~4).
+Existing tools cover these steps only partially: the DART-Pipeline (Dasgupta et al.,
+2025) prepares climate and population data per administrative unit but does not
+itself join them with case counts and does not handle data gaps; the Chap platform
+combines \enquote{health data in national DHIS2 systems} with climate data
+(chap.dhis2.org) and thus requires a national DHIS2 system \todo{related work in
+detail; check further tools (Copernicus CDS, Google Earth Engine, IRI ENACTS)}.
 
 \subsection{Problem Statement and Objectives}
 
@@ -164,13 +174,16 @@ excluded with a justification (scope). The mapping step $\rightarrow$ publicatio
 (with page) $\rightarrow$ requirement is recorded in a traceability matrix
 (Table~\ref{tab:trace}).
 
-The basis currently consists of three publications:
+The basis currently consists of four publications:
 \begin{itemize}[nosep]
   \item \textbf{Suttirat et al.\ (2026)}: Dengue, Thailand, 77 provinces,
         2003--2022, XGBoost/SHAP -- main case study;
   \item \textbf{Lowe et al.\ (2021)}: Dengue, Brazil, 558 microregions,
         2001--2019, Bayesian hierarchical model -- shows that the steps are
         typical;
+  \item \textbf{Colón-González et al.\ (2021)}: Dengue, Viet Nam, 63 provinces,
+        2002--2019, Bayesian spatio-temporal models -- the same steps in a further
+        country;
   \item \textbf{Clarke et al.\ (2024)}: OpenDengue dataset (Data Descriptor) --
         requirements on provenance, version and comparability of case counts.
 \end{itemize}
@@ -205,6 +218,13 @@ Tools & Python/pandas, R (pp.~5, 8) & R, \texttt{exactextractr}, R-INLA (pp.~e21
 \bottomrule
 \end{longtable}
 
+\noindent Colón-González et al.\ (2021) confirm these steps for Viet Nam: monthly case
+counts from the Ministry of Health for 63 provinces (p.~6), population from
+five-yearly gridded data with linear interpolation of the years in between (p.~7),
+climate data as a population-weighted mean per province (p.~7), administrative
+boundaries frozen at their 2008 level (p.~8), and delayed climate effects as a
+three-month moving average over lag~0--2 (p.~9).
+
 \subsection{Derived Requirements (Traceability Matrix)}
 
 \begin{longtable}{@{}p{0.25\linewidth}p{0.19\linewidth}p{0.38\linewidth}p{0.14\linewidth}@{}}
@@ -219,7 +239,7 @@ Step / Observation & Evidence & Requirement & Status \\
 \endhead
 Incidence per 100,000 as outcome & Suttirat p.~7; Lowe p.~e211 &
   FR-17: Integrate population data and compute incidence per 100,000 & Implemented \\
-Annual population, monthly case counts & Suttirat pp.~4--5 (annual value assigned to every month); Lowe: method not described &
+Annual population, monthly case counts & Suttirat pp.~4--5 (annual value assigned to every month); Lowe: method not described; Colón-González p.~7 (linear interpolation) &
   FR-17: linearly interpolate annual values to months -- \emph{own design decision}, so that incidence does not jump at year boundaries; the difference from Suttirat is discussed in Chapter~8 & Implemented \\
 Lagged climate features & Suttirat p.~7 (1--3); Lowe p.~e212 (0--6) &
   FR-23: Lagged feature columns 1--6 in integrated dataset & Implemented \\
@@ -237,7 +257,7 @@ Assess comparability between sources & Clarke p.~2 &
   FR-27: Compare two sources over the overlapping period & Implemented \\
 Exploratory correlation assessment & Lags: Suttirat p.~7; Lowe p.~e212 &
   FR-19: Cross-correlations for lags 0--3 (Pearson, Spearman) & Implemented \\
-Data per subnational region; merging changed units (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat p.~5; Lowe p.~e211; meeting 2 Nov 2026 &
+Data per subnational region; merging changed units (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat p.~5; Lowe p.~e211; Colón-González pp.~7--8; meeting 2 Nov 2026 &
   FR-28: case, climate and population data per subnational region (province) for countries where the disease is common & Planned \\
 \bottomrule
 \end{longtable}
@@ -321,6 +341,14 @@ limitations in Chapter~8:
   Brady, O.\,J. (2024). A global dataset of publicly available dengue case count
   data. \emph{Scientific Data}, 11, 296.
   \url{https://doi.org/10.1038/s41597-024-03120-7}
+\item Colón-González, F.\,J., Soares Bastos, L., Hofmann, B., Hopkin, A., Harpham, Q.,
+  et al.\ (2021). Probabilistic seasonal dengue forecasting in Vietnam: A modelling
+  study using superensembles. \emph{PLOS Medicine}, 18(3), e1003542.
+  \url{https://doi.org/10.1371/journal.pmed.1003542}
+\item Dasgupta, A., Perez-Fernandez, I., Huynh, T., Mills, C., Nicholls, R.\,C., et al.\
+  (2025). Scalable, open-access and multidisciplinary data integration pipeline for
+  climate-sensitive diseases. \emph{Wellcome Open Research}, 10, 467 (Version~3).
+  \url{https://doi.org/10.12688/wellcomeopenres.24774.3}
 \item Lowe, R., Lee, S.\,A., O'Reilly, K.\,M., Brady, O.\,J., Bastos, L.,
   Carrasco-Escobar, G., et al.\ (2021). Combined effects of hydrometeorological
   hazards and urbanisation on dengue risk in Brazil: a spatiotemporal modelling

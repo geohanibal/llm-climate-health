@@ -118,8 +118,19 @@ widespread training need in incumbent PH workforce to address the
 data-related/technical skills gaps}. Programmierkenntnisse werden in beiden
 Studien nicht gesondert erhoben; für Forschende ohne solche Kenntnisse stellt der
 beschriebene Arbeitsablauf dennoch eine Hürde dar \todo{Zitate im PDF prüfen}.
-Bestehende Werkzeuge decken diese Schritte nur teilweise ab
-\todo{Verwandte Arbeiten: Copernicus CDS, Google Earth Engine, DHIS2 Climate \& Health, IRI ENACTS -- jeweils aus offizieller Dokumentation belegen}.
+Auch Dasgupta et al.\ (2025) halten fest, dass Forschende \enquote{potentially apply
+complex and time-consuming preprocessing steps manually} (Introduction), und dass
+\enquote{Current tools for the integration of multiple data sources are often limited
+to one data type or rely on proprietary data and software} (Abstract).
+Colón-González et al.\ (2021) nennen zudem \enquote{the common mismatch of scales
+between climate data outputs and data used for decision-making} als Hindernis
+(S.~4). Bestehende Werkzeuge decken diese Schritte nur teilweise ab: Die
+DART-Pipeline (Dasgupta et al., 2025) bereitet Klima- und Bevölkerungsdaten je
+Verwaltungseinheit auf, verknüpft sie aber nicht selbst mit Fallzahlen und behandelt
+keine Datenlücken; die Plattform Chap kombiniert \enquote{health data in national DHIS2
+systems} mit Klimadaten (chap.dhis2.org) und setzt damit ein nationales
+DHIS2-System voraus \todo{Verwandte Arbeiten im Detail; weitere Werkzeuge (Copernicus
+CDS, Google Earth Engine, IRI ENACTS) prüfen}.
 
 \subsection{Problemstellung und Zielsetzung}
 
@@ -173,13 +184,16 @@ ausgeschlossen (Abgrenzung). Die Zuordnung Schritt $\rightarrow$ Publikation
 (mit Seitenangabe) $\rightarrow$ Anforderung wird in einer Traceability-Matrix
 festgehalten (Tabelle~\ref{tab:trace}).
 
-Grundlage sind derzeit drei Publikationen:
+Grundlage sind derzeit vier Publikationen:
 \begin{itemize}[nosep]
   \item \textbf{Suttirat et al.\ (2026)}: Dengue, Thailand, 77 Provinzen,
         2003--2022, XGBoost/SHAP -- Hauptfallstudie;
   \item \textbf{Lowe et al.\ (2021)}: Dengue, Brasilien, 558 Mikroregionen,
         2001--2019, bayesianisches hierarchisches Modell -- zeigt, dass die
         Schritte typisch sind;
+  \item \textbf{Colón-González et al.\ (2021)}: Dengue, Vietnam, 63 Provinzen,
+        2002--2019, bayesianische raumzeitliche Modelle -- dieselben Schritte in
+        einem weiteren Land;
   \item \textbf{Clarke et al.\ (2024)}: OpenDengue-Datensatz (Data Descriptor) --
         Anforderungen an Herkunft, Version und Vergleichbarkeit der Fallzahlen.
 \end{itemize}
@@ -214,6 +228,13 @@ Werkzeuge & Python/pandas, R (S.~5, 8) & R, \texttt{exactextractr}, R-INLA (S.~e
 \bottomrule
 \end{longtable}
 
+\noindent Colón-González et al.\ (2021) bestätigen diese Schritte für Vietnam:
+monatliche Fallzahlen des Gesundheitsministeriums für 63 Provinzen (S.~6),
+Bevölkerung aus fünfjährlichen Rasterdaten mit linearer Interpolation der
+Zwischenjahre (S.~7), Klimadaten als bevölkerungsgewichtetes Mittel je Provinz
+(S.~7), auf den Stand von 2008 eingefrorene Verwaltungsgrenzen (S.~8) sowie
+verzögerte Klimaeffekte als gleitender Dreimonatsmittelwert über Lag~0--2 (S.~9).
+
 \subsection{Abgeleitete Anforderungen (Traceability-Matrix)}
 
 \begin{longtable}{@{}p{0.27\linewidth}p{0.22\linewidth}p{0.33\linewidth}p{0.1\linewidth}@{}}
@@ -228,7 +249,7 @@ Schritt / Beobachtung & Beleg & Anforderung & Status \\
 \endhead
 Inzidenz pro 100\,000 als Zielgröße & Suttirat S.~7; Lowe S.~e211 &
   FR-17: Bevölkerungsdaten anbinden und Inzidenz pro 100\,000 berechnen & umgesetzt \\
-Jährliche Bevölkerung, monatliche Fallzahlen & Suttirat S.~4--5 (Jahreswert jedem Monat zugeordnet); Lowe: Verfahren nicht beschrieben &
+Jährliche Bevölkerung, monatliche Fallzahlen & Suttirat S.~4--5 (Jahreswert jedem Monat zugeordnet); Lowe: Verfahren nicht beschrieben; Colón-González S.~7 (lineare Interpolation) &
   FR-17: jährliche Werte linear auf Monate interpolieren -- \emph{eigene Entwurfsentscheidung}, damit die Inzidenz an Jahresgrenzen nicht springt; die Abweichung von Suttirat wird in Kapitel~8 diskutiert & umgesetzt \\
 Zeitverzögerte Klimavariablen & Suttirat S.~7 (1--3); Lowe S.~e212 (0--6) &
   FR-23: Lag-Spalten 1--6 im Datensatz & umgesetzt \\
@@ -246,7 +267,7 @@ Vergleichbarkeit zwischen Quellen beurteilen & Clarke S.~2 &
   FR-27: zwei Quellen im Überlappungszeitraum vergleichen & umgesetzt \\
 Zusammenhänge explorativ prüfen & Lags: Suttirat S.~7; Lowe S.~e212 &
   FR-19: Kreuzkorrelationen Lag 0--3 (Pearson, Spearman) & umgesetzt \\
-Daten je subnationaler Region; Zusammenführung geänderter Einheiten (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat S.~5; Lowe S.~e211; Besprechung 2.11.2026 &
+Daten je subnationaler Region; Zusammenführung geänderter Einheiten (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat S.~5; Lowe S.~e211; Colón-González S.~7--8; Besprechung 2.11.2026 &
   FR-28: Fall-, Klima- und Bevölkerungsdaten je subnationaler Region (Provinz) für Länder, in denen die Krankheit verbreitet ist & geplant \\
 \bottomrule
 \end{longtable}
@@ -332,6 +353,14 @@ umgesetzt; sie werden in Kapitel~8 als Grenzen diskutiert:
   Brady, O.\,J. (2024). A global dataset of publicly available dengue case count
   data. \emph{Scientific Data}, 11, 296.
   \url{https://doi.org/10.1038/s41597-024-03120-7}
+\item Colón-González, F.\,J., Soares Bastos, L., Hofmann, B., Hopkin, A., Harpham, Q.,
+  et al.\ (2021). Probabilistic seasonal dengue forecasting in Vietnam: A modelling
+  study using superensembles. \emph{PLOS Medicine}, 18(3), e1003542.
+  \url{https://doi.org/10.1371/journal.pmed.1003542}
+\item Dasgupta, A., Perez-Fernandez, I., Huynh, T., Mills, C., Nicholls, R.\,C., et al.\
+  (2025). Scalable, open-access and multidisciplinary data integration pipeline for
+  climate-sensitive diseases. \emph{Wellcome Open Research}, 10, 467 (Version~3).
+  \url{https://doi.org/10.12688/wellcomeopenres.24774.3}
 \item Lowe, R., Lee, S.\,A., O'Reilly, K.\,M., Brady, O.\,J., Bastos, L.,
   Carrasco-Escobar, G., et al.\ (2021). Combined effects of hydrometeorological
   hazards and urbanisation on dengue risk in Brazil: a spatiotemporal modelling

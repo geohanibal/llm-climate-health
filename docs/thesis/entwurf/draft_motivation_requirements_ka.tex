@@ -116,8 +116,19 @@ lack of essential health data science skills in global health ecosystem}; აშ
 data-related/technical skills gaps}. პროგრამირების უნარები არცერთ კვლევაში ცალკე
 არ იზომება; მკვლევრებისთვის, რომლებსაც ეს უნარები არ აქვთ, აღწერილი სამუშაო
 პროცესი მაინც დაბრკოლებაა \todo{ციტატები PDF-ში შესამოწმებელია}.
-არსებული ხელსაწყოები ამ ნაბიჯებს მხოლოდ ნაწილობრივ ფარავს
-\todo{მონათესავე ინსტრუმენტები: Copernicus CDS, Google Earth Engine, DHIS2 Climate \& Health, IRI ENACTS -- ოფიციალური დოკუმენტაციიდან მოწმობა}.
+Dasgupta et al.\ (2025)-იც წერენ, რომ მკვლევრები \enquote{potentially apply complex
+and time-consuming preprocessing steps manually} (Introduction) და რომ
+\enquote{Current tools for the integration of multiple data sources are often limited
+to one data type or rely on proprietary data and software} (Abstract).
+Colón-González et al.\ (2021) დაბრკოლებად ასახელებენ \enquote{the common mismatch of
+scales between climate data outputs and data used for decision-making}-საც (გვ.~4).
+არსებული ხელსაწყოები ამ ნაბიჯებს მხოლოდ ნაწილობრივ ფარავს: DART-Pipeline
+(Dasgupta et al., 2025) კლიმატისა და მოსახლეობის მონაცემებს ადმინისტრაციული
+ერთეულების მიხედვით ამზადებს, მაგრამ შემთხვევებთან თვითონ არ აერთიანებს და
+ხარვეზებს არ ამუშავებს; Chap პლატფორმა კი \enquote{health data in national DHIS2
+systems}-ს კლიმატის მონაცემებთან აერთიანებს (chap.dhis2.org) და ამიტომ ეროვნულ
+DHIS2-სისტემას საჭიროებს \todo{მონათესავე ნაშრომები დეტალურად; სხვა ხელსაწყოები
+(Copernicus CDS, Google Earth Engine, IRI ENACTS) შესამოწმებელია}.
 
 \subsection{პრობლემის დასმა და მიზნები}
 
@@ -168,13 +179,15 @@ Python/pandas-ით, და სისტემით; იზომება დ
 ფარგლები). მიმართება ნაბიჯი $\rightarrow$ პუბლიკაცია (გვერდით) $\rightarrow$
 მოთხოვნა Traceability-Matrix-შია ჩაწერილი (ცხრილი~\ref{tab:trace_ka}).
 
-ამჟამად საფუძველია სამი პუბლიკაცია:
+ამჟამად საფუძველია ოთხი პუბლიკაცია:
 \begin{itemize}[nosep]
   \item \textbf{Suttirat et al.\ (2026)}: დენგე, ტაილანდი, 77 პროვინცია,
         2003--2022, XGBoost/SHAP -- მთავარი საქმის შესწავლა;
   \item \textbf{Lowe et al.\ (2021)}: დენგე, ბრაზილია, 558 მიკრორეგიონი,
         2001--2019, ბაიესური იერარქიული მოდელი -- აჩვენებს, რომ ნაბიჯები
         ტიპურია;
+  \item \textbf{Colón-González et al.\ (2021)}: დენგე, ვიეტნამი, 63 პროვინცია,
+        2002--2019, ბაიესური სივრცე-დროითი მოდელები -- იგივე ნაბიჯები სხვა ქვეყანაში;
   \item \textbf{Clarke et al.\ (2024)}: OpenDengue მონაცემთა ნაკრები (Data Descriptor) --
         მოთხოვნები შემთხვევების მონაცემების წარმომავლობაზე, ვერსიასა და შედარებადობაზე.
 \end{itemize}
@@ -209,6 +222,13 @@ Python/pandas-ით, და სისტემით; იზომება დ
 \bottomrule
 \end{longtable}
 
+\noindent Colón-González et al.\ (2021) იგივე ნაბიჯებს ვიეტნამისთვის ადასტურებენ:
+ჯანდაცვის სამინისტროს თვიური შემთხვევები 63 პროვინციისთვის (გვ.~6), მოსახლეობა
+ხუთწლიანი ბადის მონაცემებიდან შუალედური წლების წრფივი ინტერპოლაციით (გვ.~7),
+კლიმატი პროვინციის მოსახლეობით შეწონილი საშუალოს სახით (გვ.~7), 2008 წლის დონეზე
+„გაყინული“ ადმინისტრაციული საზღვრები (გვ.~8) და კლიმატის დაგვიანებული ეფექტი
+სამთვიანი მოძრავი საშუალოს სახით lag~0--2-ზე (გვ.~9).
+
 \subsection{ნაწარმოები მოთხოვნები (Traceability-Matrix)}
 
 \begin{longtable}{@{}p{0.25\linewidth}p{0.19\linewidth}p{0.40\linewidth}p{0.12\linewidth}@{}}
@@ -223,7 +243,7 @@ Python/pandas-ით, და სისტემით; იზომება დ
 \endhead
 ინციდენტობა 100\,000-ზე როგორც მიზანი & Suttirat გვ.~7; Lowe გვ.~e211 &
   FR-17: მოსახლეობის მონაცემების მიბმა და ინციდენტობის გამოთვლა 100\,000-ზე & დანერგილია \\
-წლიური მოსახლეობა, თვიური შემთხვევები & Suttirat გვ.~4--5 (წლიური მნიშვნელობა ყველა თვეს ენიჭება); Lowe: მეთოდი აღწერილი არ არის &
+წლიური მოსახლეობა, თვიური შემთხვევები & Suttirat გვ.~4--5 (წლიური მნიშვნელობა ყველა თვეს ენიჭება); Lowe: მეთოდი აღწერილი არ არის; Colón-González გვ.~7 (წრფივი ინტერპოლაცია) &
   FR-17: წლიური მნიშვნელობების წრფივი ინტერპოლაცია თვეებზე -- \emph{საკუთარი გადაწყვეტილება}, რომ ინციდენტობა წლების საზღვარზე არ „ხტებოდეს“; განსხვავება Suttirat-ის მეთოდისგან მე-8 თავში განიხილება & დანერგილია \\
 დაყოვნებული კლიმატის ცვლადები & Suttirat გვ.~7 (1--3); Lowe გვ.~e212 (0--6) &
   FR-23: დაყოვნებული მახასიათებლების სვეტები 1--6 მონაცემთა ნაკრებში & დანერგილია \\
@@ -241,7 +261,7 @@ Tmin/Tmax მხოლოდ საშუალოს ნაცვლად & Su
   FR-27: ორი წყაროს შედარება საერთო პერიოდში & დანერგილია \\
 კავშირების ექსპლორაციული შემოწმება & Suttirat გვ.~7; Lowe გვ.~e212 &
   FR-19: კროს-კორელაციები Lags 0--3 (Pearson, Spearman) & დანერგილია \\
-მონაცემები ქვეყნის რეგიონების მიხედვით; შეცვლილი ერთეულების გაერთიანება (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat გვ.~5; Lowe გვ.~e211; შეხვედრა 2.11.2026 &
+მონაცემები ქვეყნის რეგიონების მიხედვით; შეცვლილი ერთეულების გაერთიანება (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat გვ.~5; Lowe გვ.~e211; Colón-González გვ.~7--8; შეხვედრა 2.11.2026 &
   FR-28: შემთხვევების, კლიმატისა და მოსახლეობის მონაცემები რეგიონების (პროვინციების) მიხედვით იმ ქვეყნებისთვის, სადაც დაავადება გავრცელებულია & დაგეგმილია \\
 \bottomrule
 \end{longtable}
@@ -324,6 +344,14 @@ et al.\ წლიურ სოციალურ-ეკონომიკურ 
   Brady, O.\,J. (2024). A global dataset of publicly available dengue case count
   data. \emph{Scientific Data}, 11, 296.
   \url{https://doi.org/10.1038/s41597-024-03120-7}
+\item Colón-González, F.\,J., Soares Bastos, L., Hofmann, B., Hopkin, A., Harpham, Q.,
+  et al.\ (2021). Probabilistic seasonal dengue forecasting in Vietnam: A modelling
+  study using superensembles. \emph{PLOS Medicine}, 18(3), e1003542.
+  \url{https://doi.org/10.1371/journal.pmed.1003542}
+\item Dasgupta, A., Perez-Fernandez, I., Huynh, T., Mills, C., Nicholls, R.\,C., et al.\
+  (2025). Scalable, open-access and multidisciplinary data integration pipeline for
+  climate-sensitive diseases. \emph{Wellcome Open Research}, 10, 467 (Version~3).
+  \url{https://doi.org/10.12688/wellcomeopenres.24774.3}
 \item Lowe, R., Lee, S.\,A., O'Reilly, K.\,M., Brady, O.\,J., Bastos, L.,
   Carrasco-Escobar, G., et al.\ (2021). Combined effects of hydrometeorological
   hazards and urbanisation on dengue risk in Brazil: a spatiotemporal modelling
