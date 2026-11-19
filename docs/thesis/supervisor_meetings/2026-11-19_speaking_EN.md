@@ -12,7 +12,7 @@ Thank you for meeting me. I want to show what I did since our meeting on 2 Novem
 
 ## Slide 2: Regional dengue data: Thailand and three more countries
 
-First, regional data. I checked if it is possible. OpenDengue has monthly dengue data for every province in Thailand, from 1993 to 2022. Thirty countries have monthly or weekly regional data. Lin showed me the province borders on HDX: 77 provinces, with an open licence. I also found that a new province, Bueng Kan, started in 2011. So I need the same step as Suttirat: merge Bueng Kan with Nong Khai. The province table is now ready. After merging Bueng Kan into Nong Khai, my table has exactly 18,240 province-months, the same number as in the Suttirat paper. I also built the same table for Lao PDR, Sri Lanka and El Salvador. In Lao PDR I found a problem: two series for Vientiane have the same code. The names alone do not tell which one is the capital, so I excluded both instead of guessing.
+First, regional data. I checked if it is possible. OpenDengue has monthly dengue data for every province in Thailand, from 1993 to 2022. Thirty countries have monthly or weekly regional data. Lin showed me the province borders on HDX: 77 provinces, with an open licence. I also found that a new province, Bueng Kan, started in 2011. So I need the same step as Suttirat: merge Bueng Kan with Nong Khai. The province table is now ready. After merging Bueng Kan into Nong Khai, my table has exactly 18,240 province-months, the same number as in the Suttirat paper. In total, thirty countries in OpenDengue have monthly or weekly data per region, so it is possible for all of them. So far I built four: Thailand, and Lao PDR, Sri Lanka and El Salvador, because there the data is monthly and the borders match the map. The other countries need extra decisions, for example weekly data or borders that changed. Should I do all thirty countries, or are a few examples enough for the thesis?
 
 ---
 
@@ -60,7 +60,7 @@ About the format. I will write the thesis in German. The examination rules allow
 
 ## Slide 10: Questions for you
 
-Here are all my questions together. If we do not have time for all of them, the first four are the most important for the registration.
+Here are all my questions together. If we do not have time for all of them, the first four are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
 
 ---
 

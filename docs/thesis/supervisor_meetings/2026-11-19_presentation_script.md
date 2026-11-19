@@ -14,9 +14,9 @@ Thank you for meeting me. I want to show what I did since our meeting on 2 Novem
 
 ## სლაიდი 2: Regional dengue data: Thailand and three more countries
 
-First, regional data. I checked if it is possible. OpenDengue has monthly dengue data for every province in Thailand, from 1993 to 2022. Thirty countries have monthly or weekly regional data. Lin showed me the province borders on HDX: 77 provinces, with an open licence. I also found that a new province, Bueng Kan, started in 2011. So I need the same step as Suttirat: merge Bueng Kan with Nong Khai. The province table is now ready. After merging Bueng Kan into Nong Khai, my table has exactly 18,240 province-months, the same number as in the Suttirat paper. I also built the same table for Lao PDR, Sri Lanka and El Salvador. In Lao PDR I found a problem: two series for Vientiane have the same code. The names alone do not tell which one is the capital, so I excluded both instead of guessing.
+First, regional data. I checked if it is possible. OpenDengue has monthly dengue data for every province in Thailand, from 1993 to 2022. Thirty countries have monthly or weekly regional data. Lin showed me the province borders on HDX: 77 provinces, with an open licence. I also found that a new province, Bueng Kan, started in 2011. So I need the same step as Suttirat: merge Bueng Kan with Nong Khai. The province table is now ready. After merging Bueng Kan into Nong Khai, my table has exactly 18,240 province-months, the same number as in the Suttirat paper. In total, thirty countries in OpenDengue have monthly or weekly data per region, so it is possible for all of them. So far I built four: Thailand, and Lao PDR, Sri Lanka and El Salvador, because there the data is monthly and the borders match the map. The other countries need extra decisions, for example weekly data or borders that changed. Should I do all thirty countries, or are a few examples enough for the thesis?
 
-(პირველი, რეგიონული მონაცემები. შევამოწმე, შესაძლებელია თუ არა. OpenDengue-ს ტაილანდის ყველა პროვინციისთვის თვიური მონაცემები აქვს, 1993-დან 2022-მდე. ოცდაათ ქვეყანას აქვს თვიური ან კვირის რეგიონული მონაცემები. Lin-მა პროვინციების საზღვრები HDX-ზე მაჩვენა: 77 პროვინცია, ღია ლიცენზიით. ასევე აღმოვაჩინე, რომ 2011-ში ახალი პროვინცია, Bueng Kan, გაჩნდა. ამიტომ Suttirat-ის მსგავსი ნაბიჯი მჭირდება: Bueng Kan-ის Nong Khai-სთან გაერთიანება. პროვინციების ცხრილი უკვე მზადაა. Bueng Kan-ის Nong Khai-სთან გაერთიანების შემდეგ ჩემს ცხრილში ზუსტად 18 240 პროვინცია-თვეა, იგივე რიცხვი, რაც Suttirat-ის სტატიაშია. იგივე ცხრილი ლაოსის, შრი-ლანკისა და სალვადორისთვისაც ავაწყე. ლაოსში პრობლემა ვიპოვე: Vientiane-ის ორ სერიას ერთი და იგივე კოდი აქვს. მხოლოდ სახელებიდან ვერ ვხვდებით, რომელია დედაქალაქი, ამიტომ გამოცნობის ნაცვლად ორივე გამოვრიცხე.)
+(პირველი, რეგიონული მონაცემები. შევამოწმე, შესაძლებელია თუ არა. OpenDengue-ს ტაილანდის ყველა პროვინციისთვის თვიური მონაცემები აქვს, 1993-დან 2022-მდე. ოცდაათ ქვეყანას აქვს თვიური ან კვირის რეგიონული მონაცემები. Lin-მა პროვინციების საზღვრები HDX-ზე მაჩვენა: 77 პროვინცია, ღია ლიცენზიით. ასევე აღმოვაჩინე, რომ 2011-ში ახალი პროვინცია, Bueng Kan, გაჩნდა. ამიტომ Suttirat-ის მსგავსი ნაბიჯი მჭირდება: Bueng Kan-ის Nong Khai-სთან გაერთიანება. პროვინციების ცხრილი უკვე მზადაა. Bueng Kan-ის Nong Khai-სთან გაერთიანების შემდეგ ჩემს ცხრილში ზუსტად 18 240 პროვინცია-თვეა, იგივე რიცხვი, რაც Suttirat-ის სტატიაშია. სულ OpenDengue-ში ოცდაათ ქვეყანას აქვს თვიური ან კვირის მონაცემები რეგიონების მიხედვით, ასე რომ, ყველასთვის შესაძლებელია. ჯერ ოთხი ავაწყე: ტაილანდი, ასევე ლაოსი, შრი-ლანკა და სალვადორი, რადგან იქ მონაცემები თვიურია და საზღვრები რუკას ემთხვევა. დანარჩენ ქვეყნებს დამატებითი გადაწყვეტილება სჭირდება, მაგალითად კვირის მონაცემები ან შეცვლილი საზღვრები. ყველა ოცდაათი ქვეყანა გავაკეთო, თუ ნაშრომისთვის რამდენიმე მაგალითი საკმარისია?)
 
 ---
 
@@ -38,9 +38,9 @@ Lin told me about DHIS2 and DART, and today I looked at them in more detail. DHI
 
 ## სლაიდი 5: Literature: skills gap and new papers
 
-Last time you said I need a source for the skills gap. I found two studies. They show a lack of data science skills in health. But they do not measure programming alone, so in the draft I write data science skills. I also found two new papers with the same data preparation steps: one about dengue in Viet Nam and one about malaria in Mozambique. I am reading them now.
+Last time you said I need a source for the skills gap. I found two studies. They show a lack of data science skills in health. But they do not measure programming alone, so in the draft I write data science skills. I also added a fourth paper to the draft: Colón-González and colleagues, dengue in Viet Nam. It shows the same steps, and they also had to fix changing borders: they froze the borders at 2008. The DART-Pipeline paper says that researchers do complex and time-consuming preprocessing steps by hand. This supports my motivation. A malaria paper from Mozambique is next on my reading list.
 
-(გასულ ჯერზე თქვით, რომ უნარების ნაკლებობისთვის წყარო მჭირდება. ორი კვლევა ვიპოვე. ისინი ჯანდაცვაში Data Science-ის უნარების ნაკლებობას აჩვენებს. მაგრამ პროგრამირებას ცალკე არ ზომავს, ამიტომ მონახაზში Data Science-ის უნარებს ვწერ. ასევე ორი ახალი სტატია ვიპოვე მონაცემების მომზადების იგივე ნაბიჯებით: ერთი ვიეტნამის დენგეზე, მეორე მოზამბიკის მალარიაზე. ახლა მათ ვკითხულობ.)
+(გასულ ჯერზე თქვით, რომ უნარების ნაკლებობისთვის წყარო მჭირდება. ორი კვლევა ვიპოვე. ისინი ჯანდაცვაში Data Science-ის უნარების ნაკლებობას აჩვენებს. მაგრამ პროგრამირებას ცალკე არ ზომავს, ამიტომ მონახაზში Data Science-ის უნარებს ვწერ. მონახაზს მეოთხე სტატიაც დავამატე: Colón-González და კოლეგები, დენგე ვიეტნამში. ის იგივე ნაბიჯებს აჩვენებს, და მათაც მოუწიათ ცვალებადი საზღვრების გასწორება: საზღვრები 2008 წელზე „გაყინეს“. DART-Pipeline-ის სტატია წერს, რომ მკვლევრები რთულ და შრომატევად წინასწარ დამუშავებას ხელით აკეთებენ. ეს ჩემს მოტივაციას ამყარებს. მოზამბიკის მალარიის სტატია შემდეგი წასაკითხია.)
 
 ---
 
@@ -78,9 +78,9 @@ About the format. I will write the thesis in German. The examination rules allow
 
 ## სლაიდი 10: Questions for you
 
-Here are all my questions together. If we do not have time for all of them, the first four are the most important for the registration.
+Here are all my questions together. If we do not have time for all of them, the first four are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
 
-(აქ ყველა ჩემი კითხვაა ერთად. თუ ყველასთვის დრო არ გვექნება, პირველი ოთხი რეგისტრაციისთვის ყველაზე მნიშვნელოვანია.)
+(აქ ყველა ჩემი კითხვაა ერთად. თუ ყველასთვის დრო არ გვექნება, პირველი ოთხი რეგისტრაციისთვის ყველაზე მნიშვნელოვანია. ბოლო კითხვა ახალია: რეგიონული მონაცემები ყველა ოცდაათი ქვეყნისთვის ავაწყო, თუ რამდენიმე მაგალითი საკმარისია?)
 
 ---
 
