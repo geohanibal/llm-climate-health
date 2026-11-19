@@ -60,11 +60,11 @@ This is my plan until the submission. I plan about two weeks for each part, and 
 
 ---
 
-## სლაიდი 8: Registration form: examiners and title
+## სლაიდი 8: Registration form: title
 
-For the form I need two things. First, the examiners. The rule says one examiner must be from category a or b. On the list, Peter is in category a and you are in category c. Who should be the first and who the second examiner? Second, the title. I have three proposals. Which one do you like, or should I change it?
+For the form I also need the title. I have three proposals. Which one do you like, or should I change it?
 
-(ფორმისთვის ორი რამ მჭირდება. პირველი, შემფასებლები. წესის მიხედვით, ერთი შემფასებელი კატეგორია a-დან ან b-დან უნდა იყოს. სიაში Peter კატეგორია a-შია, თქვენ კი კატეგორია c-ში. ვინ უნდა იყოს პირველი და ვინ მეორე შემფასებელი? მეორე, სათაური. სამი შეთავაზება მაქვს. რომელი მოგწონთ, თუ შევცვალო?)
+(ფორმისთვის სათაურიც მჭირდება. სამი შეთავაზება მაქვს. რომელი მოგწონთ, თუ შევცვალო?)
 
 ---
 
@@ -78,9 +78,9 @@ About the format. I will write the thesis in German. The examination rules allow
 
 ## სლაიდი 10: Questions for you
 
-Here are all my questions together. If we do not have time for all of them, the first four are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
+Here are all my questions together. If we do not have time for all of them, the first three are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
 
-(აქ ყველა ჩემი კითხვაა ერთად. თუ ყველასთვის დრო არ გვექნება, პირველი ოთხი რეგისტრაციისთვის ყველაზე მნიშვნელოვანია. ბოლო კითხვა ახალია: რეგიონული მონაცემები ყველა ოცდაათი ქვეყნისთვის ავაწყო, თუ რამდენიმე მაგალითი საკმარისია?)
+(აქ ყველა ჩემი კითხვაა ერთად. თუ ყველასთვის დრო არ გვექნება, პირველი სამი რეგისტრაციისთვის ყველაზე მნიშვნელოვანია. ბოლო კითხვა ახალია: რეგიონული მონაცემები ყველა ოცდაათი ქვეყნისთვის ავაწყო, თუ რამდენიმე მაგალითი საკმარისია?)
 
 ---
 

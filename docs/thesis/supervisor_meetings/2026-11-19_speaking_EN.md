@@ -46,9 +46,9 @@ This is my plan until the submission. I plan about two weeks for each part, and 
 
 ---
 
-## Slide 8: Registration form: examiners and title
+## Slide 8: Registration form: title
 
-For the form I need two things. First, the examiners. The rule says one examiner must be from category a or b. On the list, Peter is in category a and you are in category c. Who should be the first and who the second examiner? Second, the title. I have three proposals. Which one do you like, or should I change it?
+For the form I also need the title. I have three proposals. Which one do you like, or should I change it?
 
 ---
 
@@ -60,7 +60,7 @@ About the format. I will write the thesis in German. The examination rules allow
 
 ## Slide 10: Questions for you
 
-Here are all my questions together. If we do not have time for all of them, the first four are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
+Here are all my questions together. If we do not have time for all of them, the first three are the most important for the registration. The last one is new: should I build the regional data for all thirty countries, or are a few examples enough?
 
 ---
 
