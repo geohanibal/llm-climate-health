@@ -1,7 +1,7 @@
 # ანგარიში — დავალება K4 (Open-Meteo ტემპი, დღიური ბიუჯეტი და THA ჩამოტვირთვა)
 
 **თარიღი:** 2026-11-26  
-**სტატუსი:** კოდი, ოფლაინ ტესტები და დოკუმენტაცია დასრულებულია; `THA`-ს რეალური ჩამოტვირთვა გაშვებულია ფონურ რეჟიმში (`build_climate_admin1.py THA --start 2003-01-01 --end 2022-12-31`). git commit/push და `THESIS_KNOWLEDGE_BASE.md`-ის რედაქტირება არ განხორციელებულა.
+**სტატუსი:** კოდი, ოფლაინ ტესტები და დოკუმენტაცია დასრულებულია; `THA`-ს პირველი დღის ჩამოტვირთვა დასრულდა სუფთა გაჩერებით დღიურ ბიუჯეტზე (**48/76** პროვინცია ქეშშია, **28** დარჩა). git commit/push და `THESIS_KNOWLEDGE_BASE.md`-ის რედაქტირება არ განხორციელებულა.
 
 ---
 
@@ -35,10 +35,13 @@ Open-Meteo-ს უფასო API ლიმიტები (`https://open-meteo
 
 ## 4. რეალური გაშვება (`THA`)
 
-- **გაშვებული ბრძანება (ფონური რეჟიმი):**
+- **გაშვებული ბრძანება:**
   `backend\.venv\Scripts\python.exe backend\scripts\build_climate_admin1.py THA --start 2003-01-01 --end 2022-12-31`
-- გაშვებამდე ქეშში უკვე იყო **3** პროვინცია (`TH10`, `TH11`, `TH12` Task K-დან). მიმდინარე გაშვება ითვლის დარჩენილ პროვინციებს ~167 წმ ინტერვალით და დღიურ ბიუჯეტზე (`9500`, ≈ 45 ახალი პროვინცია ≈ 2 საათი) სუფთად გაჩერდება `exit code 2`-ით.
-- `LAO`, `LKA`, `SLV` დღეს **არ** გაშვებულა.
+- **შედეგი (~2 სთ 7 წთ, 0 ცალი HTTP 429):**
+  - საწყისი ქეში: **3** პროვინცია (`TH10`–`TH12`), დამატებით ჩამოტვირთული: **45** პროვინცია (`TH13` Pathum Thani – `TH61` Uthai Thani).
+  - ჯამური ღირებულება ამ გაშვებაში: `9392.14` (`45 × 208.71428`).
+  - გაჩერების მიზეზი: დღიური ბიუჯეტი (`DAILY BUDGET REACHED (9392.14 + 208.71 > 9500.00). Done: 48/76, Left: 28. Re-run tomorrow, the cache continues where it stopped.`).
+  - ქეშში ამჟამად ინახება **48/76** პროვინცია; `LAO`, `LKA`, `SLV` არ გაშვებულა.
 
 ---
 
@@ -57,4 +60,4 @@ backend\.venv\Scripts\python.exe -c "import pandas as pd; df=pd.read_csv('backen
 
 ## 6. შემოთავაზებული ჩანაწერი `docs/thesis/THESIS_KNOWLEDGE_BASE.md`-სთვის (§10)
 
-> | 2026-11-26 | Task K4 (`build_climate_admin1.py`): added adaptive pacing (`--hourly-budget 4500`, sleeping `cost * 3600 / hourly_budget` s after each live request, ~167 s at 208.71/province; 0 sleep on cache hits), per-run `--daily-budget 9500` clean stop (exit code 2, preserves cache, no partial CSV), and `--no-pace` for tests. Offline tests (`test_build_climate_admin1.py`): 238 passed, 1 deselected. Background THA run (2003–2022) started from 3 cached provinces. Report: `docs_ka/motivacia/K4_report.md`. |
+> | 2026-11-26 | Task K4 (`build_climate_admin1.py`): added adaptive pacing (`--hourly-budget 4500`, sleeping `cost * 3600 / hourly_budget` s after each live request, ~167 s at 208.71/province; 0 sleep on cache hits), per-run `--daily-budget 9500` clean stop (exit code 2, preserves cache, no partial CSV), and `--no-pace` for tests. Offline tests (`test_build_climate_admin1.py`): 238 passed, 1 deselected. Live THA run (2003–2022) fetched 45 more provinces (48/76 cached total, cumulative cost 9392.14, zero 429s, ~2h 7m) and stopped cleanly at daily budget (28 left for tomorrow). Report: `docs_ka/motivacia/K4_report.md`. |
