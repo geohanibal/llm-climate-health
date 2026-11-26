@@ -12,6 +12,7 @@ backend/static/
 *.log
 scratch/
 .claude/
+backend/.cache/
 
 # LaTeX build artifacts (docs_ka/) -- only the .tex source and the
 # compiled .pdf are meant to be committed.

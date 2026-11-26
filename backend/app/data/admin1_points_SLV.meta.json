@@ -1,0 +1,14 @@
+{
+  "iso3": "SLV",
+  "hdx_package_id": "cod-ab-slv",
+  "resource_name": "slv_admin_boundaries.geojson.zip",
+  "resource_url": "https://data.humdata.org/dataset/08bfc7f6-3acc-45df-a69a-b853cf1cff05/resource/1fda0e08-9988-461c-88a4-8ac62c3dcbb1/download/slv_admin_boundaries.geojson.zip",
+  "geojson_entry": "slv_admin1.geojson",
+  "dataset_source": "www.gadm.org",
+  "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+  "retrieved_date": "2026-11-26",
+  "script_version": "1.0.0",
+  "point_count": 14,
+  "in_case_not_border": [],
+  "in_border_not_case": []
+}

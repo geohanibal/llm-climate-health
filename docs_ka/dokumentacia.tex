@@ -352,6 +352,15 @@ frontend პირდაპირ აჩვენებს, რომელი �
     Bueng Kan-ის (\texttt{TH38}) შემთხვევები ემატება Nong Khai-ს (\texttt{TH43}) Suttirat et al.\ (2026, გვ.~5)
     მეთოდოლოგიით. სხვა ქვეყნებისთვის (მაგ.\ ლაოსის Xaisomboon, რომელიც 2006 წელს ორ პროვინციას შორის გაიყო)
     \texttt{CHANGED\_UNITS}-ში ჩანაწერი არ ემატება გამოქვეყნებული წყაროს გარეშე და გამოტოვებული თვეები არ ივსება (A20).
+  \item \textbf{რეგიონული კლიმატი, ვარიანტი C (Task~K / FR-28 ნაწილი 2):}
+    სკრიპტი \texttt{backend/scripts/build\_admin1\_points.py} HDX COD-AB GeoJSON საზღვრებიდან
+    (CC BY-IGO) ითვლის შიდა წარმომადგენლობით წერტილებს (\texttt{shapely} \texttt{representative\_point()},
+    ხოლო ტაილანდში \texttt{TH43+TH38} გაერთიანებისთვის --- ორივე პოლიგონის გაერთიანების წერტილს) ფაილებში
+    \texttt{admin1\_points\_<ISO3>.csv} (\texttt{THA, LAO, LKA, SLV}). სკრიპტი
+    \texttt{backend/scripts/build\_climate\_admin1.py} იყენებს \texttt{climate.py::aggregate\_daily}-სა და
+    დისკზე ქეშირებულ Open-Meteo ERA5 პასუხებს (\texttt{backend/.cache/open\_meteo/}, HTTP 429-ზე სუფთა
+    გაჩერებით და გაგრძელებით) თვიური ფაილების \texttt{climate\_monthly\_admin1\_<ISO3>.csv} ასაწყობად,
+    ხოლო \texttt{load\_climate\_admin1(iso3, start, end)} ტვირთავს მათ ხარვეზების შეუვსებლად (A20).
 \end{itemize}
 
 %=====================================================================
@@ -655,7 +664,7 @@ CSV ფაილები) სვეტების სახელები დ
     მიზეზის განმარტება და ალტერნატიული წყაროების ავტომატური შეთავაზება (FR-26);
   \item ორი მონაცემთა წყაროს ემპირიული შედარება თანხვედრ პერიოდში (r, MAD, საშუალო სხვაობა)
     სეზონური ციკლისა და ეპიდზედამხედველობის შენიშვნებითა და Sparkline-ვიზუალიზაციით (FR-27);
-  \item ოთხი ქვეყნის (\texttt{THA}, \texttt{LAO}, \texttt{LKA}, \texttt{SLV}) პროვინციული (Admin1) დენგეს ყოველთვიური შემთხვევების ჩაშენებული ნაკრებები (OpenDengue V1.3 Spatial extract + HDX COD-AB P-კოდები), მრავალქვეყნიანი რეპროდუცირებადი ამწყობი სკრიპტი და ჩამტვირთავი ფუნქცია Bueng Kan $\rightarrow$ Nong Khai საზღვრების ჰარმონიზაციით (FR-28, ნაწილი 1 / Tasks~H \& I);
+  \item ოთხი ქვეყნის (\texttt{THA}, \texttt{LAO}, \texttt{LKA}, \texttt{SLV}) პროვინციული (Admin1) დენგეს ყოველთვიური შემთხვევების ჩაშენებული ნაკრებები (OpenDengue V1.3 Spatial extract + HDX COD-AB P-კოდები), მრავალქვეყნიანი რეპროდუცირებადი ამწყობი სკრიპტი და ჩამტვირთავი ფუნქცია Bueng Kan $\rightarrow$ Nong Khai საზღვრების ჰარმონიზაციით (FR-28, ნაწილი 1 / Tasks~H \& I), აგრეთვე პროვინციული წარმომადგენლობითი წერტილებისა და Open-Meteo ERA5 თვიური კლიმატის ოფლაინ სკრიპტები და ჩამტვირთავი (FR-28, ნაწილი 2 / Task~K);
   \item სამი ალტერნატიული სამეცნიერო/ოფიციალური კლიმატის წყარო
     (Open-Meteo, NASA POWER, TMD -- ბოლო მხოლოდ ტაილანდისთვის);
   \item დაავადების მონაცემთა წყაროების ცოცხალი ძებნა WHO GHO-სა და

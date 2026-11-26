@@ -97,8 +97,9 @@ analyze` reports no errors in application code.
   `LAO`, `LKA`, and `SLV` with HDX COD-AB P-codes and optional Bueng Kan
   `TH38` → Nong Khai `TH43` boundary harmonisation per Suttirat et al. 2026,
   p. 5, FR-28 Part 1), climate
-  data aggregation (Open-Meteo, NASA POWER, TMD, including missing-data
-  edge cases), population alignment (linear interpolation of annual values
+  data aggregation (`aggregate_daily`, Open-Meteo, NASA POWER, TMD, including missing-data
+  edge cases, plus the subnational Admin1 monthly climate loader `load_climate_admin1`
+  with alpha-3 path-injection checks and A20 gap preservation, FR-28 Part 2 / Task K), population alignment (linear interpolation of annual values
   to monthly/daily: no January jump, July = annual value, constant outside
   the available years, missing middle year interpolated), climate feature
   lag generation (`lag_periods`, lags 1..6, column naming `<variable>_lag<k>`),

@@ -96,6 +96,10 @@ To support province-level climate-health modelling for endemic countries (Suttir
   - `LKA` (Sri Lanka): 9 provinces (`LK1`–`LK9`), 1996-01 to 2004-12, 960 rows (source: Survey Department of Sri Lanka).
   - `SLV` (El Salvador): 14 departments (`SV01`–`SV14`), 2000-01 to 2009-08, 1,587 rows (source: `www.gadm.org`).
 - **Loader (`app/services/case_data.py::load_dengue_admin1`):** `load_dengue_admin1(iso3, start, end, merge_changed_units=True)` returns `admin1_pcode, admin1_name, month, cases` within `[start, end]`. When `merge_changed_units=True` (default), Thailand's Bueng Kan (`TH38`, split from Nong Khai in 2011) is explicitly merged into Nong Khai (`TH43`) via `CHANGED_UNITS = {"THA": {"TH38": "TH43"}}` following Suttirat et al. (2026, p. 5). Missing months remain absent (rule A20). Licences and citations are registered in `app/config.py::REGIONAL_CASE_DATA_SOURCES`.
+- **Regional (Admin1) Climate Option C (Task K / FR-28 Part 2):**
+  - `scripts/build_admin1_points.py` queries HDX COD-AB GeoJSON resources (CC BY-IGO) and computes `shapely` `representative_point()` (guaranteed inside each polygon; union of `TH43` + `TH38` for Thailand's merged Nong Khai unit) into `app/data/admin1_points_<ISO3>.csv` (+ `.meta.json`) for `THA`, `LAO`, `LKA`, `SLV`. Offline script dependencies are pinned separately in `requirements-scripts.txt`.
+  - `scripts/build_climate_admin1.py` fetches Open-Meteo ERA5 daily data (UTC) for each province point with disk-cached JSON responses (`backend/.cache/open_meteo/<ISO3>/`) and clean HTTP 429 resume, aggregating via `app/services/climate.py::aggregate_daily` (the same function used by `fetch_climate`) into `app/data/climate_monthly_admin1_<ISO3>.csv` (+ `.meta.json`).
+  - `app/services/climate.py::load_climate_admin1(iso3, start, end)` loads the bundled regional climate CSVs with alpha-3 validation and `mtime_ns`-keyed `lru_cache`, leaving missing months absent (rule A20).
 
 ## Reproducible National Dengue Dataset Verification (Task J3 / A13)
 
@@ -137,6 +141,8 @@ app/
     cache.py           in-process TTL cache
   data/                bundled case-count CSVs (national + Thailand Admin1) + name map + region registry
 scripts/
+  build_admin1_points.py    offline builder for admin1_points_<ISO3>.csv (Task K1 / FR-28)
+  build_climate_admin1.py   offline Open-Meteo ERA5 Option C builder for climate_monthly_admin1_<ISO3>.csv (Task K2 / FR-28)
   build_dengue_admin1.py    offline reproducible builder for dengue_monthly_admin1_<ISO3>.csv (FR-28)
   build_dengue_national.py  offline reproducible builder & verifier for dengue_monthly_by_iso3.csv (A13 / J3)
 tests/                 pytest suite, mirrors services/ + main.py

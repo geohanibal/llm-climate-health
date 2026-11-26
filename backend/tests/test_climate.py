@@ -8,8 +8,15 @@ from datetime import date
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
+import pytest
 
-from app.services.climate import _period_key, fetch_climate
+from app.services import climate as climate_svc
+from app.services.climate import (
+    _period_key,
+    aggregate_daily,
+    fetch_climate,
+    load_climate_admin1,
+)
 
 
 def test_period_key_month():
@@ -245,3 +252,74 @@ def test_fetch_custom_upload_climate_tmin_tmax_aliases():
     assert row["period"] == "2023-05"
     assert row["temperature_2m_min"] == 20.0  # mean of 19 and 21
     assert row["temperature_2m_max"] == 30.0  # mean of 29 and 31
+
+
+@patch("app.services.climate.requests.get")
+def test_aggregate_daily_matches_fetch_climate_output(mock_get):
+    """Task K2 refactor: fetch_climate delegates to aggregate_daily without changing output."""
+    payload = {
+        "daily": {
+            "time": ["2020-01-01", "2020-01-02", "2020-02-01"],
+            "temperature_2m_mean": [20.0, 22.0, 25.0],
+            "precipitation_sum": [1.0, 2.0, 3.0],
+            "temperature_2m_min": [15.0, 17.0, 20.0],
+            "temperature_2m_max": [26.0, 28.0, 31.0],
+        }
+    }
+    mock_get.return_value = _mock_response(payload)
+
+    df_fetch = fetch_climate(
+        "Thailand",
+        ["temperature", "precipitation", "temperature_min", "temperature_max"],
+        date(2020, 1, 1),
+        date(2020, 2, 28),
+        source="open-meteo-era5",
+        resolution="month",
+    )
+
+    daily = pd.DataFrame(payload["daily"])
+    daily["time"] = pd.to_datetime(daily["time"])
+    df_agg = aggregate_daily(daily, "month")
+
+    pd.testing.assert_frame_equal(df_fetch, df_agg)
+
+
+def test_load_climate_admin1_filters_range_and_preserves_gaps(tmp_path, monkeypatch):
+    """Task K3: load_climate_admin1 filters [start, end] and keeps missing months absent (A20)."""
+    csv_path = tmp_path / "climate_monthly_admin1_XXX.csv"
+    csv_path.write_text(
+        "admin1_pcode,admin1_name,month,temperature_2m_mean,precipitation_sum,temperature_2m_min,temperature_2m_max\n"
+        "XX01,Alpha,2020-01-01,25.0,10.0,20.0,30.0\n"
+        "XX01,Alpha,2020-03-01,27.0,20.0,22.0,32.0\n"
+        "XX02,Beta,2020-02-01,24.0,5.0,19.0,29.0\n"
+        "XX02,Beta,2020-04-01,28.0,40.0,23.0,33.0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(climate_svc, "DATA_DIR", tmp_path)
+    climate_svc._read_climate_admin1_csv.cache_clear()
+
+    df = load_climate_admin1("XXX", date(2020, 1, 1), date(2020, 3, 31))
+    assert list(df.columns) == [
+        "admin1_pcode",
+        "admin1_name",
+        "month",
+        "temperature_2m_mean",
+        "precipitation_sum",
+        "temperature_2m_min",
+        "temperature_2m_max",
+    ]
+    # 2020-04-01 is outside [start, end]; 2020-02-01 for XX01 and 2020-01/03 for XX02 stay missing
+    assert len(df) == 3
+    xx01 = df[df["admin1_pcode"] == "XX01"]
+    assert list(xx01["month"]) == [pd.Timestamp(2020, 1, 1), pd.Timestamp(2020, 3, 1)]
+
+
+def test_load_climate_admin1_unknown_iso3_raises_value_error():
+    with pytest.raises(ValueError, match="no regional climate data for ZZZ"):
+        load_climate_admin1("ZZZ", date(2015, 1, 1), date(2015, 12, 31))
+
+
+@pytest.mark.parametrize("bad_iso3", ["", "TH", "THAI", "../x", "T1A"])
+def test_load_climate_admin1_rejects_non_iso3_input(bad_iso3):
+    with pytest.raises(ValueError, match="no regional climate data"):
+        load_climate_admin1(bad_iso3, date(2015, 1, 1), date(2015, 12, 31))

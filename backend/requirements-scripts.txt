@@ -1,0 +1,2 @@
+# Offline script-only dependencies (not needed by the FastAPI web app).
+shapely==2.2.0

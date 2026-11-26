@@ -4,11 +4,12 @@ Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis)
 """
 
 from datetime import date
+from functools import lru_cache
 
 import pandas as pd
 import requests
 
-from app.config import REGIONS
+from app.config import DATA_DIR, REGIONS
 
 OPEN_METEO_URL = "https://archive-api.open-meteo.com/v1/archive"
 NASA_POWER_URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
@@ -242,6 +243,39 @@ def _fetch_nasa_power_daily(lat: float, lon: float, variables: list[str], start:
     return df.reset_index(drop=True)
 
 
+def aggregate_daily(daily: pd.DataFrame, resolution: str) -> pd.DataFrame:
+    """Aggregate a daily climate DataFrame (with a datetime `time` column)
+    to the requested resolution ("day", "month", "year", or "decade"):
+    temperature variables as period mean, precipitation as period sum
+    (min_count=1 so all-missing periods stay NaN).
+    """
+    df = daily.copy()
+    df["period"] = _period_key(df["time"], resolution)
+
+    agg = {}
+    if "temperature_2m_mean" in df.columns:
+        agg["temperature_2m_mean"] = "mean"
+    if "temperature_2m_min" in df.columns:
+        # Aggregation is the mean of daily minima (e.g. monthly average of daily Tmin),
+        # not the absolute minimum; consistent with the monthly Tmin used by
+        # Suttirat et al. (2026, TerraClimate).
+        agg["temperature_2m_min"] = "mean"
+    if "temperature_2m_max" in df.columns:
+        # Aggregation is the mean of daily maxima (e.g. monthly average of daily Tmax),
+        # not the absolute maximum; consistent with the monthly Tmax used by
+        # Suttirat et al. (2026, TerraClimate).
+        agg["temperature_2m_max"] = "mean"
+    if "precipitation_sum" in df.columns:
+        # min_count=1 makes an all-missing period sum to NaN instead of 0 —
+        # a real zero-rainfall reading must stay distinguishable from "no
+        # data for this period" (e.g. NASA POWER's -999.0 sentinel, already
+        # replaced with NA above).
+        agg["precipitation_sum"] = lambda s: s.sum(min_count=1)
+
+    grouped = df.groupby("period", as_index=False).agg(agg)
+    return grouped.round(2)
+
+
 def fetch_climate(
     region: str,
     variables: list[str],
@@ -265,27 +299,49 @@ def fetch_climate(
     else:
         daily = _fetch_open_meteo_daily(coords["lat"], coords["lon"], variables, start, end)
 
-    daily["period"] = _period_key(daily["time"], resolution)
+    return aggregate_daily(daily, resolution)
 
-    agg = {}
-    if "temperature_2m_mean" in daily.columns:
-        agg["temperature_2m_mean"] = "mean"
-    if "temperature_2m_min" in daily.columns:
-        # Aggregation is the mean of daily minima (e.g. monthly average of daily Tmin),
-        # not the absolute minimum; consistent with the monthly Tmin used by
-        # Suttirat et al. (2026, TerraClimate).
-        agg["temperature_2m_min"] = "mean"
-    if "temperature_2m_max" in daily.columns:
-        # Aggregation is the mean of daily maxima (e.g. monthly average of daily Tmax),
-        # not the absolute maximum; consistent with the monthly Tmax used by
-        # Suttirat et al. (2026, TerraClimate).
-        agg["temperature_2m_max"] = "mean"
-    if "precipitation_sum" in daily.columns:
-        # min_count=1 makes an all-missing period sum to NaN instead of 0 —
-        # a real zero-rainfall reading must stay distinguishable from "no
-        # data for this period" (e.g. NASA POWER's -999.0 sentinel, already
-        # replaced with NA above).
-        agg["precipitation_sum"] = lambda s: s.sum(min_count=1)
 
-    grouped = daily.groupby("period", as_index=False).agg(agg)
-    return grouped.round(2)
+@lru_cache(maxsize=16)
+def _read_climate_admin1_csv(path_str: str, mtime_ns: int) -> pd.DataFrame:
+    df = pd.read_csv(path_str, dtype={"admin1_pcode": str, "admin1_name": str})
+    df["month"] = pd.to_datetime(df["month"], format="%Y-%m-%d")
+    return df
+
+
+def load_climate_admin1(
+    iso3: str,
+    start: date,
+    end: date,
+) -> pd.DataFrame:
+    """Loads monthly subnational (Admin1) climate data for `iso3` within `[start, end]`.
+
+    Returns a DataFrame with columns:
+        `admin1_pcode`, `admin1_name`, `month` (period start timestamp),
+        followed by the available climate variable columns.
+    Missing months remain absent (gaps are never filled, rule A20).
+    """
+    iso3_code = str(iso3 or "").strip().upper()
+    # Only plain ISO 3166-1 alpha-3 codes may reach the file system path below.
+    if len(iso3_code) != 3 or not iso3_code.isalpha():
+        raise ValueError(f"no regional climate data for {iso3!r}")
+
+    path = DATA_DIR / f"climate_monthly_admin1_{iso3_code}.csv"
+    if not path.exists():
+        raise ValueError(f"no regional climate data for {iso3}")
+
+    raw = _read_climate_admin1_csv(str(path), path.stat().st_mtime_ns)
+    mask = (raw["month"] >= pd.Timestamp(start)) & (raw["month"] <= pd.Timestamp(end))
+    df = raw.loc[mask].copy()
+
+    var_cols = [c for c in raw.columns if c not in ("admin1_pcode", "admin1_name", "month")]
+    ordered_cols = ["admin1_pcode", "admin1_name", "month", *var_cols]
+
+    if df.empty:
+        return pd.DataFrame(columns=ordered_cols)
+
+    return (
+        df[ordered_cols]
+        .sort_values(["admin1_pcode", "month"])
+        .reset_index(drop=True)
+    )

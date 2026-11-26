@@ -1,0 +1,14 @@
+{
+  "iso3": "THA",
+  "hdx_package_id": "cod-ab-tha",
+  "resource_name": "tha_admin_boundaries.geojson.zip",
+  "resource_url": "https://data.humdata.org/dataset/d24bdc45-eb4c-4e3d-8b16-44db02667c27/resource/89a09f13-7b83-458a-9531-4f2418613065/download/tha_admin_boundaries.geojson.zip",
+  "geojson_entry": "tha_admin1.geojson",
+  "dataset_source": "Royal Thai Survey Department",
+  "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+  "retrieved_date": "2026-11-26",
+  "script_version": "1.0.0",
+  "point_count": 77,
+  "in_case_not_border": [],
+  "in_border_not_case": []
+}

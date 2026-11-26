@@ -1,0 +1,78 @@
+admin1_pcode,admin1_name,lat,lon,method
+TH10,Bangkok,13.7244,100.603,representative_point
+TH11,Samut Prakan,13.5983,100.7197,representative_point
+TH12,Nonthaburi,13.9646,100.384,representative_point
+TH13,Pathum Thani,14.0961,100.6277,representative_point
+TH14,Phra Nakhon Si Ayutthaya,14.3921,100.5366,representative_point
+TH15,Ang Thong,14.6207,100.3506,representative_point
+TH16,Lop Buri,15.199,100.9767,representative_point
+TH17,Sing Buri,14.9208,100.3041,representative_point
+TH18,Chai Nat,15.1623,100.0337,representative_point
+TH19,Saraburi,14.6589,100.9187,representative_point
+TH20,Chon Buri,13.0922,101.2246,representative_point
+TH21,Rayong,12.8734,101.4434,representative_point
+TH22,Chanthaburi,12.8146,102.1792,representative_point
+TH23,Trat,12.2037,102.4285,representative_point
+TH24,Chachoengsao,13.5776,101.5638,representative_point
+TH25,Prachin Buri,14.0223,101.5776,representative_point
+TH26,Nakhon Nayok,14.237,101.1629,representative_point
+TH27,Sa Kaeo,13.7167,102.2782,representative_point
+TH30,Nakhon Ratchasima,14.9642,102.0709,representative_point
+TH31,Buri Ram,14.963,103.0637,representative_point
+TH32,Surin,14.9048,103.6654,representative_point
+TH33,Si Sa Ket,14.9554,104.3261,representative_point
+TH34,Ubon Ratchathani,15.154,105.1027,representative_point
+TH35,Yasothon,15.8191,104.2733,representative_point
+TH36,Chaiyaphum,16.0301,101.8493,representative_point
+TH37,Amnat Charoen,15.9107,104.7298,representative_point
+TH38,Bueng Kan,18.1099,103.7017,representative_point
+TH39,Nong Bua Lam Phu,17.2316,102.3222,representative_point
+TH40,Khon Kaen,16.3605,102.6764,representative_point
+TH41,Udon Thani,17.4447,102.8313,representative_point
+TH42,Loei,17.4871,101.6437,representative_point
+TH43,Nong Khai,18.0214,103.8964,representative_point_of_union
+TH44,Maha Sarakham,16.0248,103.1775,representative_point
+TH45,Roi Et,15.9388,103.7581,representative_point
+TH46,Kalasin,16.6419,103.6708,representative_point
+TH47,Sakon Nakhon,17.4306,103.6581,representative_point
+TH48,Nakhon Phanom,17.4054,104.6024,representative_point
+TH49,Mukdahan,16.546,104.4793,representative_point
+TH50,Chiang Mai,18.695,98.6188,representative_point
+TH51,Lamphun,18.0669,98.9398,representative_point
+TH52,Lampang,18.3117,99.5246,representative_point
+TH53,Uttaradit,17.7601,100.446,representative_point
+TH54,Phrae,18.2615,100.1632,representative_point
+TH55,Nan,18.8255,100.7934,representative_point
+TH56,Phayao,19.2709,100.1546,representative_point
+TH57,Chiang Rai,19.7325,99.8836,representative_point
+TH58,Mae Hong Son,18.7263,97.9291,representative_point
+TH60,Nakhon Sawan,15.6215,100.3823,representative_point
+TH61,Uthai Thani,15.37,99.5594,representative_point
+TH62,Kamphaeng Phet,16.3829,99.5106,representative_point
+TH63,Tak,16.5239,98.8904,representative_point
+TH64,Sukhothai,17.2522,99.7085,representative_point
+TH65,Phitsanulok,17.0313,100.5393,representative_point
+TH66,Phichit,16.2837,100.343,representative_point
+TH67,Phetchabun,16.2481,101.0394,representative_point
+TH70,Ratchaburi,13.555,99.6113,representative_point
+TH71,Kanchanaburi,14.6931,99.0743,representative_point
+TH72,Suphan Buri,14.5726,100.003,representative_point
+TH73,Nakhon Pathom,13.9142,100.0964,representative_point
+TH74,Samut Sakhon,13.575,100.2135,representative_point
+TH75,Samut Songkhram,13.3788,99.953,representative_point
+TH76,Phetchaburi,12.9534,99.6148,representative_point
+TH77,Prachuap Khiri Khan,11.7995,99.7242,representative_point
+TH80,Nakhon Si Thammarat,8.5804,99.7183,representative_point
+TH81,Krabi,8.1696,99.0225,representative_point
+TH82,Phangnga,8.7377,98.4179,representative_point
+TH83,Phuket,7.9794,98.3353,representative_point
+TH84,Surat Thani,9.0161,99.1156,representative_point
+TH85,Ranong,10.0466,98.7568,representative_point
+TH86,Chumphon,10.3174,99.0351,representative_point
+TH90,Songkhla,7.1142,100.3664,representative_point
+TH91,Satun,6.8132,99.9963,representative_point
+TH92,Trang,7.5634,99.5575,representative_point
+TH93,Phatthalung,7.4979,100.0514,representative_point
+TH94,Pattani,6.751,101.3211,representative_point
+TH95,Yala,6.148,101.2368,representative_point
+TH96,Narathiwat,6.1842,101.7327,representative_point
