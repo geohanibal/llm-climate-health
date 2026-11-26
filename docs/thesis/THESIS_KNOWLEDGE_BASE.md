@@ -17,6 +17,8 @@ and follow the rules in §0.
 
 *Update this block at the end of every work session.*
 
+- **MASTER PLAN (start here): `docs/thesis/GEGMA.md`** (Georgian): done / open / weekly timeline. Registration form sent 2026-11-26; 16 weeks from admission (BPO 2020 § 6). The older notes below are history.
+
 - **Phase:** literature-based motivation + requirements derivation (after
   supervisor feedback, §3). Code changes started 2026-10-31: A17 population
   interpolation DONE (by Claude, task D spec); 2026-11-01 task B DONE (Gemini,
