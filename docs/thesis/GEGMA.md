@@ -101,6 +101,25 @@
 | D5 | ჩაბარება: PDF USB-ზე, `Nummer_Vorname_Nachname.pdf`, ხელმოწერილი დეკლარაციები ჩასკანერებული | ⬜ ბოლოს |
 | D6 | კოლოქვიუმის რეგისტრაცია (ფორმა `Anmeldung_Kolloquium_FB3.pdf`) | ⬜ ბოლოს |
 
+### E. დაცვა (Kolloquium)
+წყარო: FB3 Studienabschlussphase გვერდი, სიტყვასიტყვით (შემოწმდა 2026-11-26).
+- „Das Kolloquium besteht aus einem **Vortrag** über den Inhalt der Arbeit sowie **Fragen der Prüfer:innen** zur Arbeit und ggf. dem zugrundeliegenden Themenfeld.“ ბაკალავრისთვის **20–40 წუთი** სულ.
+- „Die Länge des Vortrags sollte mit dem Betreuer/der Betreuerin abgesprochen werden.“
+- თარიღი: „spätestens 6 Wochen nach Abgabe“. „Aufgrund der engen Terminpläne der Prüfer:innen ist man gut beraten, den Kolloquiumstermin **frühzeitig** zu vereinbaren.“
+- რეგისტრაცია: „mindestens **8 Tage** vor dem Kolloquiumstermin beim Prüfungsamt über das Formular Anmeldung des Kolloquiums“.
+- „Die Gutachten müssen vor dem Kolloquium vorliegen. Dies ermöglicht den Studierenden, im Vortrag bzw. in der anschließenden Befragung zu potentiellen Kritikpunkten Stellung zu nehmen.“
+- მხოლოდ მაშინ, თუ ნაშრომი მინიმუმ „ausreichend“-ითაა შეფასებული. ნიშანი: ნაშრომი ⅔ + კოლოქვიუმი ⅓.
+
+| # | რა | როდის |
+|---|---|---|
+| E1 | მოხსენების ხანგრძლივობა და ენა ხელმძღვანელთან შეთანხმება | ~13–14 კვირა |
+| E2 | თარიღის შეთანხმება Peter-თან და Thomas-თან (ადრე!) | ჩაბარებამდე ან ჩაბარებისთანავე |
+| E3 | ფორმა `Anmeldung_Kolloquium_FB3.pdf` → Prüfungsamt | მინიმუმ 8 დღით ადრე |
+| E4 | სლაიდები: პრობლემა → მოთხოვნები → სისტემა (ლაივ დემო ან ვიდეო) → შეფასება → შეზღუდვები | ჩაბარების შემდეგ 1–2 კვირა |
+| E5 | შეფასებების (Gutachten) წაკითხვა, კრიტიკაზე პასუხების მომზადება | როცა შეფასებები მოვა (~3 კვირა) |
+| E6 | სავარაუდო კითხვების სია + 2 საცდელი გამოსვლა (დროის გაზომვით) | დაცვამდე 1 კვირა |
+| E7 | დემოს სარეზერვო ვარიანტი (ვიდეო / სქრინშოტები), თუ ინტერნეტი ან Render არ იმუშავებს | დაცვამდე |
+
 ---
 
 ## 3. გეგმა დროში (თუ დამტკიცება ~დეკემბრის დასაწყისშია)
@@ -114,6 +133,9 @@
 | 9–10 (იანვ.–თებ.) | **კოდის გაყინვა** (მხოლოდ შეცდომების გასწორება) | B4, B5 | თავი 7 |
 | 11–12 (თებ.) | — | — | თავები 8, 9, 1 (საბოლოო), დანართი |
 | 13–14 (მარტი) | — | — | სრული ტექსტის გადახედვა; ხელმძღვანელებს მონახაზის ჩვენება |
-| 15–16 (მარტი) | — | — | შესწორებები, ფორმატი, დეკლარაციები, ჩაბარება |
+| 15–16 (მარტი) | — | — | შესწორებები, ფორმატი, დეკლარაციები, **ჩაბარება**; დაცვის თარიღის შეთანხმება (E2) |
+| +1–2 (აპრილი) | — | — | დაცვის სლაიდები და დემო (E4, E7) |
+| +3 | — | — | შეფასებები მოდის → კრიტიკაზე პასუხები (E5); კოლოქვიუმის ფორმა (E3) |
+| +4–6 (აპრილი–მაისი) | — | — | საცდელი გამოსვლები (E6) → **დაცვა** |
 
 **წესი:** მე-10 კვირის შემდეგ ახალი ფუნქციები აღარ ემატება, მხოლოდ ტექსტზე ვმუშაობთ. სისტემა უკვე საკმარისია ნაშრომისთვის, ყველაზე დიდი რისკი ტექსტზე დროის ნაკლებობაა.
