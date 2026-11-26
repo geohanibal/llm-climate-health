@@ -1,0 +1,9 @@
+# Protokoll: Nutzung KI-basierter Anwendungen
+
+Grundlage für den Anhang „Nutzung KI-basierter Anwendungen“ (Eigenständigkeitserklärung, Stand 04/26).
+Jede Sitzung, in der KI beim Text half, wird hier kurz eingetragen.
+
+| Datum | Werkzeug | Kapitel / Abschnitt | Was die KI tat | Was Sergi tat |
+|---|---|---|---|---|
+| bis 19.11.2026 | Claude (Anthropic) | Entwurf Kap. 1 und 3 | Formulierung deutscher Absätze nach Sergis Vorgaben, Quellenprüfung gegen die Wissensbasis | Inhalt, Auswahl der Quellen, Prüfung und Freigabe |
+| 26.11.2026 | Claude (Anthropic) | LaTeX-Gerüst | Aufteilung des Entwurfs in Kapiteldateien, Literaturdatei | Entscheidung Gliederung, Zitierstil Autor-Jahr |

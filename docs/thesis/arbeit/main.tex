@@ -1,0 +1,58 @@
+% Bachelorarbeit Sergi Koniashvili, Informatik, Universität Bremen
+% Titel (Variante A, bestätigt 19.11.2026)
+% Bauen: latexmk -xelatex main.tex   (biber für das Literaturverzeichnis)
+\documentclass[11pt,a4paper,oneside,parskip=half,bibliography=totoc,listof=totoc,bookmarkpackage=false]{scrreprt}
+\usepackage{fontspec}
+\usepackage[ngerman]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{csquotes}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[style=authoryear,maxcitenames=2,giveninits=true,uniquename=init,backend=biber]{biblatex}
+\addbibresource{literatur.bib}
+\usepackage[hidelinks]{hyperref}
+
+% Markierung offener Stellen (vor der Abgabe müssen alle entfernt sein)
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[TODO: #1]}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large Universität Bremen\\Fachbereich 3 -- Mathematik und Informatik\par}
+  \vspace{3cm}
+  {\Huge\bfseries LLM-gestützte Integration heterogener Klima- und Gesundheitsdaten
+   für die datengetriebene Modellierung\par}
+  \vspace{1cm}
+  {\large LLM-Supported Integration of Heterogeneous Climate and Health Data
+   for Data-Driven Modelling\par}
+  \vspace{2cm}
+  {\Large Bachelorarbeit\par}
+  \vspace{1cm}
+  {\large Sergi Koniashvili\\Matrikelnummer 6255111\par}
+  \vfill
+  {\large \todo{Gutachter:innen nach Zulassung eintragen}\par}
+  \vspace{1cm}
+  {\large \todo{Abgabedatum}\par}
+\end{titlepage}
+
+\tableofcontents
+
+\input{kapitel/01_einleitung}
+\input{kapitel/02_grundlagen}
+\input{kapitel/03_anforderungen}
+\input{kapitel/04_verwandte_systeme}
+\input{kapitel/05_konzept}
+\input{kapitel/06_implementierung}
+\input{kapitel/07_evaluation}
+\input{kapitel/08_diskussion}
+\input{kapitel/09_fazit}
+
+\printbibliography[title=Literaturverzeichnis]
+
+\appendix
+\input{anhang/ki_nutzung}
+
+\end{document}

@@ -1,0 +1,157 @@
+% Kapitel 3: Anforderungsanalyse
+% Fakten nur aus THESIS_KNOWLEDGE_BASE.md (geprüft). Offene Stellen: \todo{...}.
+% Übernommen aus entwurf/entwurf_motivation_anforderungen.tex (Stand 19.11.2026).
+
+\chapter{Anforderungsanalyse}\label{kap:anforderungen}
+
+\section{Vorgehen}
+
+Die Anforderungen werden aus Beispielpublikationen der datenbasierten
+Klima-Gesundheits-Modellierung abgeleitet. Für jede Publikation werden die vor
+der Modellierung durchgeführten Datenvorbereitungsschritte aus dem Methodenteil
+extrahiert. Jeder Schritt, der für die Bereitstellung eines analysebereiten
+Datensatzes notwendig ist, wird in eine Anforderung überführt oder begründet
+ausgeschlossen (Abgrenzung). Die Zuordnung Schritt $\rightarrow$ Publikation
+(mit Seitenangabe) $\rightarrow$ Anforderung wird in einer Traceability-Matrix
+festgehalten (Tabelle~\ref{tab:trace}).
+
+Grundlage sind derzeit vier Publikationen:
+\begin{itemize}[nosep]
+  \item \textbf{\textcite{suttirat2026}}: Dengue, Thailand, 77 Provinzen,
+        2003--2022, XGBoost/SHAP -- Hauptfallstudie;
+  \item \textbf{\textcite{lowe2021}}: Dengue, Brasilien, 558 Mikroregionen,
+        2001--2019, bayesianisches hierarchisches Modell -- zeigt, dass die
+        Schritte typisch sind;
+  \item \textbf{\textcite{colongonzalez2021}}: Dengue, Vietnam, 63 Provinzen,
+        2002--2019, bayesianische raumzeitliche Modelle -- dieselben Schritte in
+        einem weiteren Land;
+  \item \textbf{\textcite{clarke2024}}: OpenDengue-Datensatz (Data Descriptor) --
+        Anforderungen an Herkunft, Version und Vergleichbarkeit der Fallzahlen.
+\end{itemize}
+
+\section{Datenvorbereitungsschritte in den Beispielpublikationen}
+
+\begin{longtable}{@{}p{0.27\linewidth}p{0.33\linewidth}p{0.33\linewidth}@{}}
+\caption{Datenvorbereitung vor der Modellierung (Auszug)}\label{tab:schritte}\\
+\toprule
+Schritt & \textcite{suttirat2026} & \textcite{lowe2021} \\
+\midrule
+\endfirsthead
+\toprule
+Schritt & \textcite{suttirat2026} & \textcite{lowe2021} \\
+\midrule
+\endhead
+Fallzahlen beziehen & monatliche DHF-Fälle, Bureau of Epidemiology (S.~5) &
+  monatliche Meldefälle, SINAN/DATASUS (S.~e211) \\
+Verwaltungseinheiten harmonisieren & Bueng Kan in Nong Khai zusammengeführt (S.~5) & -- \\
+Klimavariablen beziehen & TerraClimate: u.\,a.\ Niederschlag, Tmin, Tmax (S.~5) &
+  CRU TS 4.04: Tmin, Tmax, PDSI (S.~e211) \\
+Räumliche Aggregation & Raster auf Provinzebene gemittelt, Methode nicht angegeben (S.~5) &
+  flächengewichtetes Mittel mit \texttt{exactextractr} (S.~e211) \\
+Zeitverzögerte Variablen & Lags 1--3 Monate (S.~7) & Lags 0--6 Monate (DLNM, S.~e212) \\
+Puffer für Lags & -- & Klimadaten ein Jahr vor Beginn der Fallreihe (S.~e211) \\
+Inzidenz pro 100\,000 & ja (S.~7) & ja, mit jährlicher Bevölkerung (S.~e211) \\
+Jahreswerte $\rightarrow$ Monate & Jahreswert jedem Monat zugeordnet (S.~4--5) &
+  nicht beschrieben \\
+Fehlende Jahre auffüllen & Haushaltseinkommen linear interpoliert (S.~5) & -- \\
+Abgeleitete Indizes & 19 bioklimatische Indikatoren (\texttt{dismo}, S.~5) & -- \\
+Werkzeuge & Python/pandas, R (S.~5, 8) & R, \texttt{exactextractr}, R-INLA (S.~e211--e212) \\
+\bottomrule
+\end{longtable}
+
+\noindent \textcite{colongonzalez2021} bestätigen diese Schritte für Vietnam:
+monatliche Fallzahlen des Gesundheitsministeriums für 63 Provinzen (S.~6),
+Bevölkerung aus fünfjährlichen Rasterdaten mit linearer Interpolation der
+Zwischenjahre (S.~7), Klimadaten als bevölkerungsgewichtetes Mittel je Provinz
+(S.~7), auf den Stand von 2008 eingefrorene Verwaltungsgrenzen (S.~8) sowie
+verzögerte Klimaeffekte als gleitender Dreimonatsmittelwert über Lag~0--2 (S.~9).
+
+\section{Abgeleitete Anforderungen (Traceability-Matrix)}
+
+\begin{longtable}{@{}p{0.27\linewidth}p{0.22\linewidth}p{0.33\linewidth}p{0.1\linewidth}@{}}
+\caption{Zuordnung Schritt $\rightarrow$ Publikation $\rightarrow$ Anforderung}\label{tab:trace}\\
+\toprule
+Schritt / Beobachtung & Beleg & Anforderung & Status \\
+\midrule
+\endfirsthead
+\toprule
+Schritt / Beobachtung & Beleg & Anforderung & Status \\
+\midrule
+\endhead
+Inzidenz pro 100\,000 als Zielgröße & Suttirat S.~7; Lowe S.~e211 &
+  FR-17: Bevölkerungsdaten anbinden und Inzidenz pro 100\,000 berechnen & umgesetzt \\
+Jährliche Bevölkerung, monatliche Fallzahlen & Suttirat S.~4--5 (Jahreswert jedem Monat zugeordnet); Lowe: Verfahren nicht beschrieben; Colón-González S.~7 (lineare Interpolation) &
+  FR-17: jährliche Werte linear auf Monate interpolieren -- \emph{eigene Entwurfsentscheidung}, damit die Inzidenz an Jahresgrenzen nicht springt; die Abweichung von Suttirat wird in Kapitel~8 diskutiert & umgesetzt \\
+Zeitverzögerte Klimavariablen & Suttirat S.~7 (1--3); Lowe S.~e212 (0--6) &
+  FR-23: Lag-Spalten 1--6 im Datensatz & umgesetzt \\
+Klimadaten vor Beginn der Fallreihe & Lowe S.~e211 &
+  FR-23: Lag-Puffer, damit keine Anfangszeilen verloren gehen & umgesetzt \\
+Tmin/Tmax statt nur Mitteltemperatur & Suttirat S.~5; Lowe S.~e211 &
+  FR-24: Tmin/Tmax als Mittel der täglichen Minima/Maxima & umgesetzt \\
+Unterschiedliche zeitliche Auflösungen & Suttirat S.~4--5 &
+  FR-20: Auflösungsharmonisierung (Bestands- vs.\ Stromgrößen, siehe unten) & umgesetzt \\
+Herkunft muss nachvollziehbar sein; Version angeben & Clarke S.~2, 4, 12 &
+  FR-25: Export mit Metadaten (Quellen, Lizenzen, Version, Schritte) & umgesetzt \\
+Räumliche Abdeckung variiert zwischen Ländern (subnational nur für 40 von 102 Ländern) & Clarke S.~1, 8 &
+  FR-26: Datenlücken erkennen und begründen, nicht automatisch füllen & umgesetzt \\
+Vergleichbarkeit zwischen Quellen beurteilen & Clarke S.~2 &
+  FR-27: zwei Quellen im Überlappungszeitraum vergleichen & umgesetzt \\
+Zusammenhänge explorativ prüfen & Lags: Suttirat S.~7; Lowe S.~e212 &
+  FR-19: Kreuzkorrelationen Lag 0--3 (Pearson, Spearman) & umgesetzt \\
+Daten je subnationaler Region; Zusammenführung geänderter Einheiten (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat S.~5; Lowe S.~e211; Colón-González S.~7--8; Besprechung 2.11.2026 &
+  FR-28: Fall-, Klima- und Bevölkerungsdaten je subnationaler Region (Provinz) für Länder, in denen die Krankheit verbreitet ist & geplant \\
+\bottomrule
+\end{longtable}
+
+\noindent Zu FR-19 ist eine Grenze festzuhalten: Korrelationen erfassen keine
+nichtlinearen Schwelleneffekte, wie sie Suttirat et al.\ fanden (etwa
+21\,°C für Tmin mit Lag~1 und 32\,°C für Tmax mit Lag~3, S.~12); Lowe et al.\
+betonen, dass der Einfluss des Klimas \enquote{complex, non-linear, and often
+delayed} ist (S.~e211). Die Korrelationen dienen daher nur der explorativen
+Datenprüfung, nicht der Modellierung.
+
+\noindent Bei der Harmonisierung zeitlicher Auflösungen (FR-17, FR-20) sind zwei
+Arten von Größen zu unterscheiden. \emph{Bestandsgrößen} beschreiben einen Zustand
+(z.\,B.\ Bevölkerung, Haushaltseinkommen); bei feinerer Auflösung bleibt ihr Wert
+gleich oder wird zwischen bekannten Werten interpoliert. Suttirat et al.\ ordnen
+jährliche sozioökonomische Werte jedem Monat des Jahres zu (S.~4--5) und füllen
+fehlende Jahre des Haushaltseinkommens durch lineare Interpolation (S.~5); das
+System interpoliert die jährliche Bevölkerung linear auf Monate (FR-17).
+\emph{Stromgrößen} summieren sich dagegen über die Zeit (z.\,B.\ Fallzahlen,
+Niederschlag): Beim Vergröbern werden sie summiert, beim Verfeinern so verteilt,
+dass die Summe erhalten bleibt (FR-20, NFR-06). Würde man eine monatliche Fallzahl
+wie eine Bestandsgröße jedem Tag des Monats zuordnen, ergäbe die Summe der
+Tageswerte das 28- bis 31-Fache der tatsächlichen Fallzahl: Aus 300 Fällen im Juni
+würden $30 \cdot 300 = 9\,000$. Bei korrekter Verteilung entfallen auf jeden Tag
+10 Fälle, und die Summe bleibt 300. Die Temperatur wird dagegen beim Vergröbern
+gemittelt.
+
+\section{Anforderungen ohne direkten Literaturbezug}
+
+Der ursprüngliche Anforderungskatalog (FR-01 bis FR-22) entstand vor der
+Literaturanalyse. Ein Teil davon lässt sich nachträglich begründen (FR-17,
+FR-19, FR-20, siehe oben). Weitere Anforderungen ergeben sich aus dem Ziel
+\enquote{ohne Programmierkenntnisse} (natürlichsprachliche Anfrage FR-01,
+verständliche Erklärungen FR-09, Chat-Assistent FR-13, Weltkarte FR-22,
+PDF-Bericht FR-21) und aus Vorgaben der Betreuer (u.\,a.\ FR-03 bis FR-08).
+Chat-Assistent und Weltkarte wurden vom Verfasser ergänzt, um die Bedienung zu
+erleichtern; sie werden als Usability-Anforderungen begründet (abgestimmt in der
+Besprechung vom 2.~November 2026).
+
+\section{Abgrenzung}
+
+Subnationale Einheiten waren zunächst als Grenze vorgesehen. Nach der
+Besprechung vom 2.~November 2026 werden sie für Länder, in denen die Krankheit
+verbreitet ist, als Anforderung umgesetzt (FR-28); Länder ohne nennenswerte
+Verbreitung können ausgeschlossen werden \todo{Quelle für die Einstufung als
+Endemieland}. Folgende Schritte aus den Beispielpublikationen werden bewusst nicht
+umgesetzt; sie werden in Kapitel~8 als Grenzen diskutiert:
+\begin{itemize}[nosep]
+  \item bioklimatische Indikatoren und Fernerkundungsdaten (Suttirat S.~5);
+  \item automatisches Auffüllen von Lücken aus einer anderen Quelle: Fallzahlen
+        verschiedener Quellen beruhen auf unterschiedlichen Falldefinitionen --
+        OpenDengue zählt alle gemeldeten Fälle (Clarke S.~5), Suttirat et al.\
+        nur DHF (S.~5) --, sodass eine verdeckte Mischung die Vergleichbarkeit
+        beeinträchtigen würde. Das System erkennt Lücken (FR-26) und bietet einen
+        expliziten Quellenvergleich an (FR-27).
+\end{itemize}

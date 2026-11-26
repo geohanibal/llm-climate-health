@@ -1,0 +1,131 @@
+% Kapitel 1: Einleitung
+% Fakten nur aus THESIS_KNOWLEDGE_BASE.md (geprüft). Offene Stellen: \todo{...}.
+% Übernommen aus entwurf/entwurf_motivation_anforderungen.tex (Stand 19.11.2026).
+
+\chapter{Einleitung}\label{kap:einleitung}
+
+\section{Motivation}
+
+Die Wechselwirkung zwischen Klima und vektorübertragenen Krankheiten wie Dengue
+wird zunehmend mit datenbasierten Modellen untersucht. Ein aktuelles Beispiel
+ist die Studie von \textcite{suttirat2026}, die monatliche Fallzahlen des
+Dengue-hämorrhagischen Fiebers (DHF) für 77 Provinzen Thailands über 20 Jahre
+(2003--2022) mit Klima-, Fernerkundungs- und sozioökonomischen Daten verknüpft
+und mit XGBoost und SHAP analysiert (S.~5--8). \textcite{lowe2021} untersuchen
+auf ähnliche Weise den Einfluss hydrometeorologischer Extreme und der
+Urbanisierung auf das Dengue-Risiko in 558 Mikroregionen Brasiliens
+(S.~e211--e212).
+
+Beiden Studien ist gemeinsam, dass vor der eigentlichen Modellierung eine
+umfangreiche Datenvorbereitung steht. Suttirat et al.\ beschreiben diese
+Schritte wie folgt:
+
+\begin{quote}
+\enquote{Gridded climatic and remote-sensing data were spatially aggregated to
+the provincial level; lagged variables and bioclimatic indices were then derived
+from monthly provincial temperature and precipitation series. Socioeconomic data
+were obtained directly at the provincial level: the biennially reported household
+income series was linearly interpolated to fill missing years, and all
+socioeconomic series were then upsampled to monthly resolution by assigning each
+year's reported value (typically released at year-end) to every month of that
+year.} \parencite[S.~4]{suttirat2026}
+\end{quote}
+
+Diese Schritte sind nicht spezifisch für eine einzelne Studie. Lowe et al.\
+(2021) führen weitgehend dieselben Schritte durch: Sie beziehen monatliche
+Fallzahlen aus dem nationalen Meldesystem, berechnen mit jährlichen
+Bevölkerungsschätzungen die Inzidenz pro 100\,000 Einwohner, aggregieren
+gerasterte Klimadaten (Tmin, Tmax, PDSI) flächengewichtet auf die
+Untersuchungseinheiten und laden Klimadaten für ein zusätzliches Jahr vor der
+ersten Fallbeobachtung, \enquote{to allow for a lag period before the first
+dengue observation in January, 2001} (S.~e211). Auch Suttirat et al.\ erzeugen
+zeitverzögerte Variablen (Lags von 1--3 Monaten) für alle Klima- und
+Fernerkundungsvariablen (S.~7). Tabelle~\ref{tab:schritte} stellt die Schritte
+beider Studien gegenüber.
+
+Die Daten selbst sind oft öffentlich verfügbar, aber nicht unmittelbar
+analysebereit. Lowe et al.\ nutzen ausschließlich offene Daten (S.~e218), jedoch
+aus fünf heterogenen Quellen mit unterschiedlichen Formaten und Auflösungen
+(monatlich, jährlich, statisch, 0,5°-Raster); die Zusammenstellung der Datenbank
+wird in den Autorenbeiträgen als eigene Aufgabe genannt (S.~e218). Für die
+Gesundheitsdaten halten \textcite{clarke2024} bei der Beschreibung des
+OpenDengue-Datensatzes unter Verweis auf Fairchild et al.\ (2018) fest:
+
+\begin{quote}
+\enquote{Dengue case data exists in multiple formats from a wide variety of
+sources that require various processing methodologies. [\ldots] Locating,
+extracting, processing and standardising data all takes time but is essential to
+enable reuse and re-analysis.} \parencite[S.~2]{clarke2024}
+\end{quote}
+
+OpenDengue löst damit die Sammlung der Fallzahlen. Die Verknüpfung mit
+Klimadaten, die Clarke et al.\ als einen Anwendungsfall nennen (S.~1, 9),
+bleibt jedoch Aufgabe der Forschenden.
+
+Schließlich setzt dieser Arbeitsablauf Programmierkenntnisse voraus: Suttirat
+et al.\ führten die Datenaufbereitung mit Python (pandas) durch und berechneten
+bioklimatische Indikatoren mit dem R-Paket \texttt{dismo} (S.~5). Fehlende
+datenwissenschaftliche Kompetenzen im Gesundheitsbereich sind mehrfach belegt: In
+einer Befragung von 262 Akteuren aus 54 Ländern mit niedrigem und mittlerem
+Einkommen nennen \textcite[Abschn.~3.3.2]{boylan2025} \enquote{a lack of essential
+health data science skills in global health ecosystem}; für den öffentlichen
+Gesundheitsdienst der USA berichten \textcite[Abstract]{rajamani2026} \enquote{a
+widespread training need in incumbent PH workforce to address the
+data-related/technical skills gaps}. Programmierkenntnisse werden in beiden
+Studien nicht gesondert erhoben; für Forschende ohne solche Kenntnisse stellt der
+beschriebene Arbeitsablauf dennoch eine Hürde dar \todo{Zitate im PDF prüfen}.
+Auch \textcite{dasgupta2025} halten fest, dass Forschende \enquote{potentially apply
+complex and time-consuming preprocessing steps manually} (Introduction), und dass
+\enquote{Current tools for the integration of multiple data sources are often limited
+to one data type or rely on proprietary data and software} (Abstract).
+\textcite{colongonzalez2021} nennen zudem \enquote{the common mismatch of scales
+between climate data outputs and data used for decision-making} als Hindernis
+(S.~4). Bestehende Werkzeuge decken diese Schritte nur teilweise ab: Die
+DART-Pipeline \parencite{dasgupta2025} bereitet Klima- und Bevölkerungsdaten je
+Verwaltungseinheit auf, verknüpft sie aber nicht selbst mit Fallzahlen und behandelt
+keine Datenlücken; die Plattform Chap kombiniert \enquote{health data in national DHIS2
+systems} mit Klimadaten (chap.dhis2.org) und setzt damit ein nationales
+DHIS2-System voraus \todo{Verwandte Arbeiten im Detail; weitere Werkzeuge (Copernicus
+CDS, Google Earth Engine, IRI ENACTS) prüfen}.
+
+\section{Problemstellung und Zielsetzung}
+
+Ziel dieser Arbeit ist ein System, das Forschenden die der Modellierung
+vorgelagerte Datenvorbereitung abnimmt -- Quellensuche, Bereinigung,
+Harmonisierung, Zusammenführung und Dokumentation --, und zwar ohne
+Programmierkenntnisse und nachvollziehbar, sodass sie sich auf das eigentliche
+Modell konzentrieren können. Die Forschenden beschreiben den benötigten
+Datensatz (Krankheit, Region, Zeitraum, Klimavariablen) in einem Formular oder
+in natürlicher Sprache; ein Large Language Model (LLM) überführt die Anfrage in
+eine strukturierte Integrationsanfrage. Das System wählt geeignete Quellen,
+führt die Daten zu einer analysebereiten Tabelle zusammen, berechnet abgeleitete
+Größen (Inzidenz, zeitverzögerte Variablen) und protokolliert jeden Schritt.
+
+Die Rolle des LLM ist dabei bewusst begrenzt. Es übersetzt eine
+natürlichsprachliche Anfrage in die Felder des Formulars, die vor dem Start
+geprüft und geändert werden können, erklärt das Ergebnis in verständlicher
+Sprache und unterstützt im Chat-Assistenten bei Fachfragen und Formularvorschlägen.
+Abruf, Bereinigung, Harmonisierung, Verknüpfung, Berechnungen und Export
+erfolgen dagegen ausschließlich in deterministischen Programmkomponenten;
+dieselbe Anfrage ergibt daher dieselbe Tabelle. Die Ausgaben des LLM müssen
+dennoch kontrolliert werden: In einem eigenen Test bezeichnete das Modell eine
+nicht signifikante Korrelation (Lag~3, $n = 9$) als stärksten Zusammenhang.
+Seitdem erhält es zu jeder Korrelation die Signifikanzkennzeichnung und die
+Anzahl der Wertepaare und wird angewiesen, nur signifikante Zusammenhänge als
+Befund zu nennen. Wie zuverlässig die LLM-Komponenten arbeiten, wird in der Evaluation
+geprüft \todo{Kriterien festlegen, z.\,B.\ Anteil korrekt ausgefüllter Formularfelder}.
+
+Das System ist ausdrücklich \emph{kein} Vorhersagemodell: Es bereitet
+Eingangsdaten für nachgelagerte datenbasierte Modelle vor. Ob es den manuellen
+Aufwand tatsächlich reduziert, wird in der Evaluation gemessen
+(Kapitel~7, Fallstudie CS1: derselbe Zieldatensatz wird manuell mit
+Python/pandas und mit dem System erstellt; erfasst werden Zeit, Anzahl manueller
+Schritte und Übereinstimmung der Ergebnisse).
+
+\section{Aufbau der Arbeit}
+\todo{nach Festlegung der Gliederung ausformulieren}
+
+% Forschungsfrage (Vorschlag, noch nicht mit den Betreuern bestätigt):
+% "Inwieweit kann ein LLM-gestütztes System die Integration heterogener Klima- und
+% Gesundheitsdaten automatisieren und dabei die Korrektheit, Reproduzierbarkeit und
+% Nachvollziehbarkeit der Datenaufbereitung überprüfbar machen?"
