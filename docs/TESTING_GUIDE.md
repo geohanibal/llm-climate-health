@@ -99,7 +99,9 @@ analyze` reports no errors in application code.
   p. 5, FR-28 Part 1), climate
   data aggregation (`aggregate_daily`, Open-Meteo, NASA POWER, TMD, including missing-data
   edge cases, plus the subnational Admin1 monthly climate loader `load_climate_admin1`
-  with alpha-3 path-injection checks and A20 gap preservation, FR-28 Part 2 / Task K), population alignment (linear interpolation of annual values
+  with alpha-3 path-injection checks and A20 gap preservation, and offline pacing /
+  daily-budget / cache-resume tests for `build_climate_admin1.py` in
+  `test_build_climate_admin1.py`, FR-28 Part 2 / Tasks K & K4), population alignment (linear interpolation of annual values
   to monthly/daily: no January jump, July = annual value, constant outside
   the available years, missing middle year interpolated), climate feature
   lag generation (`lag_periods`, lags 1..6, column naming `<variable>_lag<k>`),

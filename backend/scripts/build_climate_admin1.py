@@ -5,17 +5,23 @@ one representative point per Admin1 unit (`admin1_points_<ISO3>.csv`), using
 the exact same daily fields, UTC timezone, and `aggregate_daily` function as
 `app.services.climate.fetch_climate`.
 
-Disk cache & resume:
+Disk cache, pacing & daily budget:
 - Raw Open-Meteo JSON responses are saved to
   `backend/.cache/open_meteo/<ISO3>/<pcode>_<start>_<end>.json`.
-- Re-running the script skips already-cached provinces.
-- On HTTP 429 (rate limit), stops cleanly, reports progress, and exits with
-  non-zero status so the user can resume later without losing work.
+- Re-running the script skips already-cached provinces without sleeping or
+  spending API quota.
+- After every live request, sleeps `cost * 3600 / hourly_budget` seconds
+  (default `--hourly-budget 4500`, safely below Open-Meteo's 5,000/hour and
+  600/minute free limits).
+- Before every live request, checks `--daily-budget` (default `9500`, counting
+  only this run; the API's own counter may include other usage today, so HTTP
+  429 handling remains as the safety net). Exceeding the budget stops cleanly
+  with exit code 2 without writing the output CSV.
 
 Terms of use (checked 2026-11-26, https://open-meteo.com/en/terms):
 - Free non-commercial API: < 10,000 calls/day, 5,000/hour, 600/minute; CC BY 4.0.
 
-Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis — Task K2 / FR-28)
+Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis — Tasks K2 & K4 / FR-28)
 """
 
 from __future__ import annotations
@@ -44,13 +50,19 @@ from app.services.climate import (  # noqa: E402
     aggregate_daily,
 )
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 DATA_DIR = BACKEND_DIR / "app" / "data"
 CACHE_ROOT = BACKEND_DIR / ".cache" / "open_meteo"
 TERMS_URL = "https://open-meteo.com/en/terms"
 TERMS_CHECKED_DATE = "2026-11-26"
 ALL_VARIABLES = list(OPEN_METEO_FIELDS.keys())
 ALL_DAILY_FIELDS = [OPEN_METEO_FIELDS[v] for v in ALL_VARIABLES]
+DEFAULT_HOURLY_BUDGET = 4500.0
+DEFAULT_DAILY_BUDGET = 9500.0
+
+
+class RateLimitError(RuntimeError):
+    """Raised on HTTP 429 from Open-Meteo so the script can stop cleanly."""
 
 
 def _default_date_range(iso3: str) -> tuple[date, date]:
@@ -67,22 +79,21 @@ def _default_date_range(iso3: str) -> tuple[date, date]:
     return start, end
 
 
-def _fetch_or_load_cached(
+def _cache_file_path(iso3: str, pcode: str, start: date, end: date) -> Path:
+    return CACHE_ROOT / iso3 / f"{pcode}_{start.isoformat()}_{end.isoformat()}.json"
+
+
+def _fetch_live_open_meteo(
     iso3: str,
     pcode: str,
     lat: float,
     lon: float,
     start: date,
     end: date,
-    sleep_seconds: float = 0.15,
-) -> tuple[dict[str, Any], float | None, bool]:
-    """Return (raw_json, x_ratelimit_cost_or_None, from_cache)."""
-    cache_dir = CACHE_ROOT / iso3
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    cache_file = cache_dir / f"{pcode}_{start.isoformat()}_{end.isoformat()}.json"
-
-    if cache_file.exists():
-        return json.loads(cache_file.read_text(encoding="utf-8")), None, True
+) -> tuple[dict[str, Any], float | None]:
+    """Perform a live Open-Meteo request, cache the JSON, and return (payload, cost_or_None)."""
+    cache_file = _cache_file_path(iso3, pcode, start, end)
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
 
     resp = requests.get(
         OPEN_METEO_URL,
@@ -105,13 +116,7 @@ def _fetch_or_load_cached(
 
     payload = resp.json()
     cache_file.write_text(json.dumps(payload), encoding="utf-8")
-    if sleep_seconds > 0:
-        time.sleep(sleep_seconds)
-    return payload, cost, False
-
-
-class RateLimitError(RuntimeError):
-    """Raised on HTTP 429 from Open-Meteo so the script can stop cleanly."""
+    return payload, cost
 
 
 def build_climate_for_country(
@@ -119,6 +124,9 @@ def build_climate_for_country(
     start: date | None = None,
     end: date | None = None,
     include_merged_sources: bool = False,
+    hourly_budget: float = DEFAULT_HOURLY_BUDGET,
+    daily_budget: float = DEFAULT_DAILY_BUDGET,
+    no_pace: bool = False,
 ) -> dict[str, Any]:
     """Fetch & aggregate monthly Admin1 climate for `iso3`."""
     iso3 = iso3.strip().upper()
@@ -137,6 +145,28 @@ def build_climate_for_country(
         points_df = points_df[~points_df["admin1_pcode"].isin(merged_sources)].reset_index(drop=True)
 
     total_provinces = len(points_df)
+    already_cached = sum(
+        1
+        for _, r in points_df.iterrows()
+        if _cache_file_path(iso3, str(r["admin1_pcode"]), start, end).exists()
+    )
+    to_fetch = total_provinces - already_cached
+
+    last_known_cost: float | None = None
+    if to_fetch == 0:
+        est_str = "0.00 calls, 0s"
+    elif last_known_cost is not None and hourly_budget > 0:
+        est_cost = to_fetch * last_known_cost
+        est_secs = est_cost * 3600.0 / hourly_budget
+        est_str = f"~{est_cost:.1f} calls, ~{est_secs / 60.0:.1f} min"
+    else:
+        est_str = "unknown (no prior X-RateLimit-Cost in this run)"
+
+    print(
+        f"[{iso3}] Provinces: {total_provinces} total, {already_cached} cached, "
+        f"{to_fetch} to fetch; estimated cost & time: {est_str}"
+    )
+
     frames: list[pd.DataFrame] = []
     total_cost = 0.0
     live_requests = 0
@@ -148,28 +178,54 @@ def build_climate_for_country(
         lat = float(row["lat"])
         lon = float(row["lon"])
 
-        try:
-            payload, cost, from_cache = _fetch_or_load_cached(iso3, pcode, lat, lon, start, end)
-        except RateLimitError as exc:
-            done_count = idx
-            left_count = total_provinces - idx
-            print(
-                f"[{iso3}] RATE LIMITED: {exc}. "
-                f"Done: {done_count}/{total_provinces}, Left: {left_count}. "
-                "Re-run the same command later to resume from disk cache."
-            )
-            raise SystemExit(2) from exc
-
-        if from_cache:
+        cache_file = _cache_file_path(iso3, pcode, start, end)
+        if cache_file.exists():
+            payload = json.loads(cache_file.read_text(encoding="utf-8"))
             cached_hits += 1
         else:
+            projected_next = total_cost + (last_known_cost if last_known_cost is not None else 0.0)
+            if projected_next > daily_budget:
+                done_count = idx
+                left_count = total_provinces - idx
+                print(
+                    f"[{iso3}] DAILY BUDGET REACHED ({total_cost:.2f} + {last_known_cost:.2f} > {daily_budget:.2f}). "
+                    f"Done: {done_count}/{total_provinces}, Left: {left_count}. "
+                    "Re-run tomorrow, the cache continues where it stopped."
+                )
+                raise SystemExit(2)
+
+            try:
+                payload, cost = _fetch_live_open_meteo(iso3, pcode, lat, lon, start, end)
+            except RateLimitError as exc:
+                done_count = idx
+                left_count = total_provinces - idx
+                print(
+                    f"[{iso3}] RATE LIMITED: {exc}. "
+                    f"Done: {done_count}/{total_provinces}, Left: {left_count}. "
+                    "Re-run tomorrow, the cache continues where it stopped."
+                )
+                raise SystemExit(2) from exc
+
+            if cost is None:
+                fallback = last_known_cost if last_known_cost is not None else 1.0
+                print(
+                    f"[{iso3}] WARNING: X-RateLimit-Cost header missing for {pcode}; "
+                    f"using {fallback}"
+                )
+                cost = fallback
+            else:
+                last_known_cost = cost
+
             live_requests += 1
-            if cost is not None:
-                total_cost += cost
+            total_cost += cost
             print(
                 f"[{iso3}] ({idx + 1}/{total_provinces}) {pcode} {name}: "
                 f"X-RateLimit-Cost={cost} (cumulative={total_cost:.2f})"
             )
+
+            if not no_pace and hourly_budget > 0:
+                sleep_seconds = cost * 3600.0 / hourly_budget
+                time.sleep(sleep_seconds)
 
         daily = pd.DataFrame(payload["daily"])
         daily["time"] = pd.to_datetime(daily["time"])
@@ -204,6 +260,8 @@ def build_climate_for_country(
         "live_requests": live_requests,
         "cached_hits": cached_hits,
         "total_x_ratelimit_cost": round(total_cost, 2),
+        "hourly_budget": hourly_budget,
+        "daily_budget": daily_budget,
         "retrieved_date": retrieved_date,
         "script_version": SCRIPT_VERSION,
     }
@@ -225,12 +283,35 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Also fetch points for source units in CHANGED_UNITS (e.g. TH38).",
     )
+    parser.add_argument(
+        "--hourly-budget",
+        type=float,
+        default=DEFAULT_HOURLY_BUDGET,
+        help="Max API cost per hour for pacing sleeps (default: 4500).",
+    )
+    parser.add_argument(
+        "--daily-budget",
+        type=float,
+        default=DEFAULT_DAILY_BUDGET,
+        help=(
+            "Max API cost for this run (default: 9500). Counts only this run; "
+            "the API's own counter may include other usage today (HTTP 429 stays as safety net)."
+        ),
+    )
+    parser.add_argument(
+        "--no-pace",
+        action="store_true",
+        help="For tests only: skip sleeping after live requests.",
+    )
     args = parser.parse_args(argv)
     build_climate_for_country(
         args.iso3,
         start=args.start,
         end=args.end,
         include_merged_sources=args.include_merged_sources,
+        hourly_budget=args.hourly_budget,
+        daily_budget=args.daily_budget,
+        no_pace=args.no_pace,
     )
     return 0
 
