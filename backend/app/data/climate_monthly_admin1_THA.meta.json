@@ -1,0 +1,27 @@
+{
+  "iso3": "THA",
+  "source": "Open-Meteo Historical Weather API (ERA5)",
+  "license": "Open-Meteo API data: CC BY 4.0; ERA5: Copernicus licence (credit C3S/ECMWF)",
+  "terms_url": "https://open-meteo.com/en/terms",
+  "terms_checked_date": "2026-11-26",
+  "point_file": "admin1_points_THA.csv",
+  "period": {
+    "start": "2003-01-01",
+    "end": "2022-12-31"
+  },
+  "variables": [
+    "temperature_2m_mean",
+    "precipitation_sum",
+    "temperature_2m_min",
+    "temperature_2m_max"
+  ],
+  "provinces": 76,
+  "rows": 18240,
+  "live_requests": 11,
+  "cached_hits": 65,
+  "total_x_ratelimit_cost": 2295.86,
+  "hourly_budget": 4500.0,
+  "daily_budget": 9500.0,
+  "retrieved_date": "2026-11-27",
+  "script_version": "1.1.0"
+}
