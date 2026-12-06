@@ -3,6 +3,8 @@
 Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis)
 """
 
+import logging
+import time
 from datetime import date
 from functools import lru_cache
 
@@ -11,7 +13,22 @@ import requests
 
 from app.config import DATA_DIR, REGIONS
 
+logger = logging.getLogger(__name__)
+
 OPEN_METEO_URL = "https://archive-api.open-meteo.com/v1/archive"
+# Open-Meteo counts its free-tier limits (600/min, 5,000/h, 10,000/day) per IP,
+# so offline build scripts on the same machine share the budget with the app.
+# A short pause clears a per-minute limit; one retry is enough for that, and an
+# hourly/daily limit would not clear by waiting seconds anyway.
+OPEN_METEO_RATE_LIMIT_WAIT_SECONDS = 5
+
+
+class OpenMeteoRateLimitError(RuntimeError):
+    """Raised when Open-Meteo still answers HTTP 429 after one retry.
+
+    Subclasses RuntimeError so the API layer turns it into a 502 that shows
+    this message (not the raw URL) to the user.
+    """
 NASA_POWER_URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
 
 OPEN_METEO_FIELDS = {
@@ -185,24 +202,53 @@ def fetch_custom_upload_climate(
     return grouped.round(2)
 
 
+def _rate_limit_reason(resp: requests.Response) -> str:
+    """Open-Meteo explains a 429 in a JSON body: {"error": true, "reason": "..."}.
+    Falls back to the raw text when the body is not JSON."""
+    try:
+        return str(resp.json().get("reason") or "no reason given")
+    except ValueError:
+        return (resp.text or "no reason given")[:200]
+
+
 def _fetch_open_meteo_daily(lat: float, lon: float, variables: list[str], start: date, end: date):
     daily_fields = [OPEN_METEO_FIELDS[v] for v in variables]
-    resp = requests.get(
-        OPEN_METEO_URL,
-        params={
-            "latitude": lat,
-            "longitude": lon,
-            "start_date": start.isoformat(),
-            "end_date": end.isoformat(),
-            "daily": ",".join(daily_fields),
-            # Fixed, not "auto": "auto" resolves a per-point local timezone,
-            # which shifts which calendar day/month a reading near a day
-            # boundary falls into depending on the region — UTC keeps every
-            # region's periods aligned to the same, deterministic boundary.
-            "timezone": "UTC",
-        },
-        timeout=30,
-    )
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+        "daily": ",".join(daily_fields),
+        # Fixed, not "auto": "auto" resolves a per-point local timezone,
+        # which shifts which calendar day/month a reading near a day
+        # boundary falls into depending on the region — UTC keeps every
+        # region's periods aligned to the same, deterministic boundary.
+        "timezone": "UTC",
+    }
+
+    # Attempt 0 is the normal request; attempt 1 is the single retry after a 429.
+    for attempt in range(2):
+        resp = requests.get(OPEN_METEO_URL, params=params, timeout=30)
+        if resp.status_code != 429:
+            break
+        reason = _rate_limit_reason(resp)
+        logger.warning(
+            "Open-Meteo HTTP 429 (attempt %d/2): %s; X-RateLimit-Remaining=%s",
+            attempt + 1,
+            reason,
+            resp.headers.get("X-RateLimit-Remaining"),
+        )
+        if attempt == 0:
+            time.sleep(OPEN_METEO_RATE_LIMIT_WAIT_SECONDS)
+    else:
+        # Both attempts were 429: the limit will not clear within seconds.
+        raise OpenMeteoRateLimitError(
+            f"Open-Meteo rate limit reached ({reason}). The free API limit is "
+            "counted per IP address and is shared with offline download scripts "
+            "on this machine. Please try again later (hourly limit: within "
+            "an hour; daily limit: after midnight UTC)."
+        )
+
     resp.raise_for_status()
     payload = resp.json()["daily"]
     df = pd.DataFrame(payload)

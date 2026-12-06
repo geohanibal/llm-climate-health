@@ -323,3 +323,43 @@ def test_load_climate_admin1_unknown_iso3_raises_value_error():
 def test_load_climate_admin1_rejects_non_iso3_input(bad_iso3):
     with pytest.raises(ValueError, match="no regional climate data"):
         load_climate_admin1(bad_iso3, date(2015, 1, 1), date(2015, 12, 31))
+
+
+def _mock_429(reason: str = "Minutely API request limit exceeded. Please try again in one minute.") -> MagicMock:
+    resp = MagicMock()
+    resp.status_code = 429
+    resp.json.return_value = {"error": True, "reason": reason}
+    resp.headers = {"X-RateLimit-Remaining": "0"}
+    return resp
+
+
+@patch("app.services.climate.time.sleep")
+@patch("app.services.climate.requests.get")
+def test_open_meteo_429_once_then_success_retries(mock_get, mock_sleep):
+    """A single 429 (e.g. the per-minute limit) is retried once after a short pause."""
+    ok = _mock_response(
+        {"daily": {"time": ["2020-01-01"], "temperature_2m_mean": [20.0]}}
+    )
+    ok.status_code = 200
+    mock_get.side_effect = [_mock_429(), ok]
+
+    df = fetch_climate("Thailand", ["temperature"], date(2020, 1, 1), date(2020, 1, 31))
+
+    assert mock_get.call_count == 2
+    mock_sleep.assert_called_once_with(climate_svc.OPEN_METEO_RATE_LIMIT_WAIT_SECONDS)
+    assert df.iloc[0]["temperature_2m_mean"] == 20.0
+
+
+@patch("app.services.climate.time.sleep")
+@patch("app.services.climate.requests.get")
+def test_open_meteo_429_twice_raises_clear_error_with_reason(mock_get, mock_sleep):
+    """Two 429s in a row raise OpenMeteoRateLimitError carrying Open-Meteo's reason."""
+    mock_get.side_effect = [_mock_429("Hourly API request limit exceeded."),
+                            _mock_429("Hourly API request limit exceeded.")]
+
+    with pytest.raises(climate_svc.OpenMeteoRateLimitError, match="Hourly API request limit exceeded"):
+        fetch_climate("Thailand", ["temperature"], date(2020, 1, 1), date(2020, 1, 31))
+
+    assert mock_get.call_count == 2  # exactly one retry, never more
+    # RuntimeError subclass -> main.py maps it to a 502 with this readable message.
+    assert issubclass(climate_svc.OpenMeteoRateLimitError, RuntimeError)
