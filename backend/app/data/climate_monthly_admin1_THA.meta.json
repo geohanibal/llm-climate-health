@@ -17,11 +17,19 @@
   ],
   "provinces": 76,
   "rows": 18240,
-  "live_requests": 11,
-  "cached_hits": 65,
-  "total_x_ratelimit_cost": 2295.86,
-  "hourly_budget": 4500.0,
-  "daily_budget": 9500.0,
-  "retrieved_date": "2026-11-27",
-  "script_version": "1.1.0"
+  "this_run": {
+    "live_requests": 0,
+    "cached_hits": 76,
+    "total_x_ratelimit_cost": 0.0,
+    "hourly_budget": 4500.0,
+    "daily_budget": 9500.0
+  },
+  "cumulative": {
+    "live_requests_total": 76,
+    "total_x_ratelimit_cost_known": 0.0,
+    "responses_with_unknown_cost": 76
+  },
+  "retrieved_date": "2026-12-06",
+  "script_version": "1.2.0",
+  "note": "Before the ledger existed: 76 live requests, total X-RateLimit-Cost 15862.29 over 2026-11-26/27 (see THESIS_KNOWLEDGE_BASE.md)"
 }

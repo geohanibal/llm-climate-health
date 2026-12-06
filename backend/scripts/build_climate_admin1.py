@@ -5,11 +5,15 @@ one representative point per Admin1 unit (`admin1_points_<ISO3>.csv`), using
 the exact same daily fields, UTC timezone, and `aggregate_daily` function as
 `app.services.climate.fetch_climate`.
 
-Disk cache, pacing & daily budget:
-- Raw Open-Meteo JSON responses are saved to
-  `backend/.cache/open_meteo/<ISO3>/<pcode>_<start>_<end>.json`.
-- Re-running the script skips already-cached provinces without sleeping or
-  spending API quota.
+Disk cache, retries, pacing & cumulative cost ledger:
+- Raw Open-Meteo JSON responses are saved atomically (`*.json.tmp` -> `os.replace`)
+  to `backend/.cache/open_meteo/<ISO3>/<pcode>_<start>_<end>.json`.
+- Transient network errors (`Timeout`, `ConnectionError`) retry up to 3 times
+  with 30 s, 60 s, 120 s waits before stopping cleanly (exit code 2). HTTP 429
+  is never retried and stops cleanly immediately.
+- `_ledger.json` in each country's cache folder tracks per-file
+  `x_ratelimit_cost` and `fetched_utc` across runs for cumulative reporting in
+  `.meta.json`.
 - After every live request, sleeps `cost * 3600 / hourly_budget` seconds
   (default `--hourly-budget 4500`, safely below Open-Meteo's 5,000/hour and
   600/minute free limits).
@@ -21,7 +25,7 @@ Disk cache, pacing & daily budget:
 Terms of use (checked 2026-11-26, https://open-meteo.com/en/terms):
 - Free non-commercial API: < 10,000 calls/day, 5,000/hour, 600/minute; CC BY 4.0.
 
-Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis — Tasks K2 & K4 / FR-28)
+Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis — Tasks K2, K4 & K5 / FR-28)
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ from __future__ import annotations
 import argparse
 import calendar
 import json
+import os
 import sys
 import time
 from datetime import date, datetime, timezone
@@ -50,7 +55,7 @@ from app.services.climate import (  # noqa: E402
     aggregate_daily,
 )
 
-SCRIPT_VERSION = "1.1.0"
+SCRIPT_VERSION = "1.2.0"
 DATA_DIR = BACKEND_DIR / "app" / "data"
 CACHE_ROOT = BACKEND_DIR / ".cache" / "open_meteo"
 TERMS_URL = "https://open-meteo.com/en/terms"
@@ -59,10 +64,19 @@ ALL_VARIABLES = list(OPEN_METEO_FIELDS.keys())
 ALL_DAILY_FIELDS = [OPEN_METEO_FIELDS[v] for v in ALL_VARIABLES]
 DEFAULT_HOURLY_BUDGET = 4500.0
 DEFAULT_DAILY_BUDGET = 9500.0
+RETRY_WAITS_SECONDS = (30, 60, 120)
+THA_HISTORICAL_NOTE = (
+    "Before the ledger existed: 76 live requests, total X-RateLimit-Cost "
+    "15862.29 over 2026-11-26/27 (see THESIS_KNOWLEDGE_BASE.md)"
+)
 
 
 class RateLimitError(RuntimeError):
     """Raised on HTTP 429 from Open-Meteo so the script can stop cleanly."""
+
+
+class NetworkRetryExhaustedError(RuntimeError):
+    """Raised when transient network errors persist after all retries."""
 
 
 def _default_date_range(iso3: str) -> tuple[date, date]:
@@ -83,6 +97,62 @@ def _cache_file_path(iso3: str, pcode: str, start: date, end: date) -> Path:
     return CACHE_ROOT / iso3 / f"{pcode}_{start.isoformat()}_{end.isoformat()}.json"
 
 
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(path.name + ".tmp")
+    tmp_path.write_text(text, encoding="utf-8")
+    os.replace(tmp_path, path)
+
+
+def _ledger_path(iso3: str) -> Path:
+    return CACHE_ROOT / iso3 / "_ledger.json"
+
+
+def _load_ledger(iso3: str) -> dict[str, dict[str, Any]]:
+    path = _ledger_path(iso3)
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _record_ledger_entry(iso3: str, cache_filename: str, cost: float | None) -> None:
+    ledger = _load_ledger(iso3)
+    ledger[cache_filename] = {
+        "x_ratelimit_cost": cost,
+        "fetched_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    _atomic_write_text(_ledger_path(iso3), json.dumps(ledger, indent=2, ensure_ascii=False) + "\n")
+
+
+def _compute_cumulative_stats(iso3: str) -> dict[str, Any]:
+    cache_dir = CACHE_ROOT / iso3
+    ledger = _load_ledger(iso3)
+
+    cached_files = set()
+    if cache_dir.exists():
+        cached_files = {
+            p.name
+            for p in cache_dir.iterdir()
+            if p.is_file() and p.name.endswith(".json") and p.name != "_ledger.json"
+        }
+
+    all_keys = set(ledger.keys()) | cached_files
+    known_cost = 0.0
+    unknown_count = 0
+    for key in all_keys:
+        entry = ledger.get(key)
+        if entry is None or entry.get("x_ratelimit_cost") is None:
+            unknown_count += 1
+        else:
+            known_cost += float(entry["x_ratelimit_cost"])
+
+    return {
+        "live_requests_total": len(all_keys),
+        "total_x_ratelimit_cost_known": round(known_cost, 2),
+        "responses_with_unknown_cost": unknown_count,
+    }
+
+
 def _fetch_live_open_meteo(
     iso3: str,
     pcode: str,
@@ -91,32 +161,48 @@ def _fetch_live_open_meteo(
     start: date,
     end: date,
 ) -> tuple[dict[str, Any], float | None]:
-    """Perform a live Open-Meteo request, cache the JSON, and return (payload, cost_or_None)."""
+    """Perform a live Open-Meteo request with retries on transient network errors,
+    atomically cache the JSON, record it in `_ledger.json`, and return (payload, cost_or_None)."""
     cache_file = _cache_file_path(iso3, pcode, start, end)
-    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+        "daily": ",".join(ALL_DAILY_FIELDS),
+        "timezone": "UTC",
+    }
 
-    resp = requests.get(
-        OPEN_METEO_URL,
-        params={
-            "latitude": lat,
-            "longitude": lon,
-            "start_date": start.isoformat(),
-            "end_date": end.isoformat(),
-            "daily": ",".join(ALL_DAILY_FIELDS),
-            "timezone": "UTC",
-        },
-        timeout=60,
-    )
-    if resp.status_code == 429:
-        raise RateLimitError(f"HTTP 429 Too Many Requests at {pcode} ({lat}, {lon})")
-    resp.raise_for_status()
+    last_exc: Exception | None = None
+    for attempt in range(len(RETRY_WAITS_SECONDS) + 1):
+        try:
+            resp = requests.get(OPEN_METEO_URL, params=params, timeout=60)
+            if resp.status_code == 429:
+                raise RateLimitError(f"HTTP 429 Too Many Requests at {pcode} ({lat}, {lon})")
+            resp.raise_for_status()
 
-    cost_header = resp.headers.get("X-RateLimit-Cost") or resp.headers.get("x-ratelimit-cost")
-    cost = float(cost_header) if cost_header is not None else None
+            cost_header = resp.headers.get("X-RateLimit-Cost") or resp.headers.get("x-ratelimit-cost")
+            cost = float(cost_header) if cost_header is not None else None
 
-    payload = resp.json()
-    cache_file.write_text(json.dumps(payload), encoding="utf-8")
-    return payload, cost
+            payload = resp.json()
+            _atomic_write_text(cache_file, json.dumps(payload))
+            _record_ledger_entry(iso3, cache_file.name, cost)
+            return payload, cost
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+            last_exc = exc
+            if attempt < len(RETRY_WAITS_SECONDS):
+                wait_s = RETRY_WAITS_SECONDS[attempt]
+                print(
+                    f"[{iso3}] Network error at {pcode} ({exc.__class__.__name__}: {exc}); "
+                    f"retrying ({attempt + 1}/{len(RETRY_WAITS_SECONDS)}) in {wait_s} s..."
+                )
+                time.sleep(wait_s)
+            else:
+                raise NetworkRetryExhaustedError(
+                    f"Network error at {pcode} after {len(RETRY_WAITS_SECONDS)} retries: {last_exc}"
+                ) from exc
+
+    raise NetworkRetryExhaustedError(f"Network error at {pcode}: {last_exc}")
 
 
 def build_climate_for_country(
@@ -155,10 +241,6 @@ def build_climate_for_country(
     last_known_cost: float | None = None
     if to_fetch == 0:
         est_str = "0.00 calls, 0s"
-    elif last_known_cost is not None and hourly_budget > 0:
-        est_cost = to_fetch * last_known_cost
-        est_secs = est_cost * 3600.0 / hourly_budget
-        est_str = f"~{est_cost:.1f} calls, ~{est_secs / 60.0:.1f} min"
     else:
         est_str = "unknown (no prior X-RateLimit-Cost in this run)"
 
@@ -202,7 +284,16 @@ def build_climate_for_country(
                 print(
                     f"[{iso3}] RATE LIMITED: {exc}. "
                     f"Done: {done_count}/{total_provinces}, Left: {left_count}. "
-                    "Re-run tomorrow, the cache continues where it stopped."
+                    "Re-run the same command later, the cache continues where it stopped."
+                )
+                raise SystemExit(2) from exc
+            except NetworkRetryExhaustedError as exc:
+                done_count = idx
+                left_count = total_provinces - idx
+                print(
+                    f"[{iso3}] NETWORK FAILED: {exc}. "
+                    f"Done: {done_count}/{total_provinces}, Left: {left_count}. "
+                    "Re-run the same command later, the cache continues."
                 )
                 raise SystemExit(2) from exc
 
@@ -246,7 +337,8 @@ def build_climate_for_country(
     out_df.to_csv(out_csv, index=False)
 
     retrieved_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    meta_payload = {
+    cumulative = _compute_cumulative_stats(iso3)
+    meta_payload: dict[str, Any] = {
         "iso3": iso3,
         "source": "Open-Meteo Historical Weather API (ERA5)",
         "license": CLIMATE_SOURCES["open-meteo-era5"]["license"],
@@ -257,18 +349,25 @@ def build_climate_for_country(
         "variables": ALL_DAILY_FIELDS,
         "provinces": total_provinces,
         "rows": len(out_df),
-        "live_requests": live_requests,
-        "cached_hits": cached_hits,
-        "total_x_ratelimit_cost": round(total_cost, 2),
-        "hourly_budget": hourly_budget,
-        "daily_budget": daily_budget,
+        "this_run": {
+            "live_requests": live_requests,
+            "cached_hits": cached_hits,
+            "total_x_ratelimit_cost": round(total_cost, 2),
+            "hourly_budget": hourly_budget,
+            "daily_budget": daily_budget,
+        },
+        "cumulative": cumulative,
         "retrieved_date": retrieved_date,
         "script_version": SCRIPT_VERSION,
     }
+    if iso3 == "THA":
+        meta_payload["note"] = THA_HISTORICAL_NOTE
+
     out_meta.write_text(json.dumps(meta_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
         f"[{iso3}] Wrote {len(out_df)} rows ({total_provinces} provinces) -> {out_csv.name}; "
-        f"live={live_requests}, cached={cached_hits}, total_cost={total_cost:.2f}"
+        f"this_run(live={live_requests}, cached={cached_hits}, cost={total_cost:.2f}); "
+        f"cumulative={cumulative}"
     )
     return meta_payload
 
