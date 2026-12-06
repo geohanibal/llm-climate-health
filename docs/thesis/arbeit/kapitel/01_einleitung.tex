@@ -34,11 +34,13 @@ year.} \parencite[S.~4]{suttirat2026}
 Diese Schritte sind nicht spezifisch für eine einzelne Studie. Lowe et al.\
 (2021) führen weitgehend dieselben Schritte durch: Sie beziehen monatliche
 Fallzahlen aus dem nationalen Meldesystem, berechnen mit jährlichen
-Bevölkerungsschätzungen die Inzidenz pro 100\,000 Einwohner, aggregieren
+Bevölkerungsschätzungen die Inzidenz pro 100\,000 Einwohner und aggregieren
 gerasterte Klimadaten (Tmin, Tmax, PDSI) flächengewichtet auf die
-Untersuchungseinheiten und laden Klimadaten für ein zusätzliches Jahr vor der
-ersten Fallbeobachtung, \enquote{to allow for a lag period before the first
-dengue observation in January, 2001} (S.~e211). Auch Suttirat et al.\ erzeugen
+Untersuchungseinheiten (S.~e211). Da Klimaeffekte zeitverzögert in das Modell
+eingehen, benötigt bereits der erste Monat der Fallreihe Klimawerte aus den
+Vormonaten. Die Fallreihe beginnt im Januar 2001, die Klimadaten dagegen im
+Januar 2000: \enquote{data for 2000 were extracted to allow for a lag period
+before the first dengue observation in January, 2001} (S.~e211). Auch Suttirat et al.\ erzeugen
 zeitverzögerte Variablen (Lags von 1--3 Monaten) für alle Klima- und
 Fernerkundungsvariablen (S.~7). Tabelle~\ref{tab:schritte} stellt die Schritte
 beider Studien gegenüber.

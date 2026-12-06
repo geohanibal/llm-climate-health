@@ -7,3 +7,4 @@ Jede Sitzung, in der KI beim Text half, wird hier kurz eingetragen.
 |---|---|---|---|---|
 | bis 19.11.2026 | Claude (Anthropic) | Entwurf Kap. 1 und 3 | Formulierung deutscher Absätze nach Sergis Vorgaben, Quellenprüfung gegen die Wissensbasis | Inhalt, Auswahl der Quellen, Prüfung und Freigabe |
 | 26.11.2026 | Claude (Anthropic) | LaTeX-Gerüst | Aufteilung des Entwurfs in Kapiteldateien, Literaturdatei | Entscheidung Gliederung, Zitierstil Autor-Jahr |
+| 06.12.2026 | Claude (Anthropic) | Kap. 1, Motivation (Lowe 2021, Lag-Puffer) | Vorschlag einer klareren Formulierung (Begründung als eigener Satz, vollständiges Zitat S. e211); georgische Arbeitsübersetzung der Kap. 1 und 3 | Unklarheit bemerkt, Fassung gewählt und freigegeben |
