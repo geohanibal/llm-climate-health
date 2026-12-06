@@ -425,4 +425,46 @@ void main() {
 
     expect(find.text(I18n.t('dailyDownscalingWarningTitle')), findsOneWidget);
   });
+
+  testWidgets('spatial level selector is visible only for dengue + 4 supported countries', (tester) async {
+    final key = GlobalKey<RequestFormCardState>();
+    final options = _options(
+      diseases: const {
+        'dengue': DiseaseInfo(
+          key: 'dengue',
+          label: 'Dengue',
+          nativeResolution: 'month',
+          regions: ['Thailand', 'Brazil'],
+          regionCoverage: {},
+        ),
+        'malaria': DiseaseInfo(
+          key: 'malaria',
+          label: 'Malaria',
+          nativeResolution: 'year',
+          regions: ['Thailand'],
+          regionCoverage: {},
+        ),
+      },
+      regions: const {
+        'Thailand': RegionInfo(label: 'Thailand', lat: 15.87, lon: 100.99),
+        'Brazil': RegionInfo(label: 'Brazil', lat: -14.23, lon: -51.92),
+      },
+    );
+
+    await tester.pumpWidget(_wrap(options, formKey: key));
+    await tester.pumpAndSettle();
+
+    // Default: dengue + Brazil (sorted first) -> hidden
+    expect(find.byKey(const Key('spatial_level_selector')), findsNothing);
+
+    // Switch to dengue + Thailand -> visible
+    key.currentState!.applyPrefill(const ParsedRequest(disease: 'dengue', region: 'Thailand', notes: 'test'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('spatial_level_selector')), findsOneWidget);
+
+    // Switch to malaria + Thailand -> hidden
+    key.currentState!.applyPrefill(const ParsedRequest(disease: 'malaria', region: 'Thailand', notes: 'test'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('spatial_level_selector')), findsNothing);
+  });
 }

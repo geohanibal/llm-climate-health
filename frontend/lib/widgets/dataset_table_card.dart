@@ -23,6 +23,7 @@ class DatasetTableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = result.data;
+    final hasAdmin1 = data.any((r) => r.admin1Pcode != null);
     final hasMin = data.any((r) => r.temperatureMinC != null);
     final hasMax = data.any((r) => r.temperatureMaxC != null);
     final lagColumns = PeriodRecord.lagColumnNames(data);
@@ -48,6 +49,8 @@ class DatasetTableCard extends StatelessWidget {
       child: _HorizontalScroll(
         child: DataTable(
           columns: [
+            if (hasAdmin1) const DataColumn(label: Text('admin1_pcode')),
+            if (hasAdmin1) const DataColumn(label: Text('admin1_name')),
             const DataColumn(label: Text('Period')),
             const DataColumn(label: Text('Cases')),
             const DataColumn(label: Text('Population')),
@@ -61,6 +64,8 @@ class DatasetTableCard extends StatelessWidget {
           rows: data
               .map(
                 (r) => DataRow(cells: [
+                  if (hasAdmin1) DataCell(Text(r.admin1Pcode ?? '')),
+                  if (hasAdmin1) DataCell(Text(r.admin1Name ?? '')),
                   DataCell(Text(r.period)),
                   DataCell(Text(Formatting.caseCount(r.caseCount))),
                   DataCell(Text(Formatting.population(r.population))),

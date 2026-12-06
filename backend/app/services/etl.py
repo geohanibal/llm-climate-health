@@ -12,11 +12,13 @@ import pandas as pd
 from app.config import CLIMATE_SOURCES, DISEASES, POPULATION_SOURCES, REGIONS, DiseaseMeta
 from app.models import PeriodRecord
 from app.services.case_data import (
+    CHANGED_UNITS,
     get_builtin_case_data,
     get_case_data_from_upload,
     get_case_data_from_url,
+    load_dengue_admin1,
 )
-from app.services.climate import fetch_climate
+from app.services.climate import OPEN_METEO_FIELDS, fetch_climate, load_climate_admin1
 from app.services.coverage import analyze_data_coverage
 from app.services.lags import (
     add_lagged_case_features,
@@ -116,6 +118,176 @@ def resolve_case_data(
     return df
 
 
+def _run_admin1_integration(
+    disease_key: str,
+    region: str,
+    variables: list[str],
+    start: date,
+    end: date,
+    lags: list[int],
+    case_lags: list[int],
+    climate_ma_windows: list[int],
+):
+    """Run province-level (Admin1) monthly integration from bundled CSVs without
+    network calls. Lags and moving averages are computed strictly per province
+    (no leakage across province boundaries). Population/incidence remain null
+    and correlations are omitted (country-level only)."""
+    disease = DISEASES[disease_key]
+    iso3 = REGIONS[region]["iso3"]
+    resolution = "month"
+    steps: list[str] = []
+
+    lag_req_str = f", lag_periods={lags}" if lags else ""
+    case_lag_req_str = f", case_lag_periods={case_lags}" if case_lags else ""
+    ma_req_str = f", climate_moving_average={climate_ma_windows}" if climate_ma_windows else ""
+    steps.append(
+        f"Received request: disease='{disease.label}', region='{region}', "
+        f"spatial_level='admin1', variables={variables}, period={start} to {end}, "
+        f"aggregation='native', scenario='historical'{lag_req_str}{case_lag_req_str}{ma_req_str}."
+    )
+
+    case_df = load_dengue_admin1(iso3, start, end, merge_changed_units=True)
+    climate_df = load_climate_admin1(iso3, start, end)
+
+    case_df = case_df.copy()
+    # The bundled file holds all four variables; keep only the requested ones so
+    # that no lag/moving-average columns appear for variables nobody asked for.
+    selected_fields = [OPEN_METEO_FIELDS[v] for v in variables if v in OPEN_METEO_FIELDS]
+    climate_df = climate_df[["admin1_pcode", "admin1_name", "month", *selected_fields]].copy()
+    case_df["period"] = case_df["month"].dt.strftime("%Y-%m")
+    climate_df["period"] = climate_df["month"].dt.strftime("%Y-%m")
+
+    # Rename climate columns to match country-level schema before outer join
+    merged = pd.merge(
+        case_df[["admin1_pcode", "admin1_name", "period", "cases"]].rename(
+            columns={"cases": "value", "admin1_name": "case_admin1_name"}
+        ),
+        climate_df.rename(columns={"admin1_name": "climate_admin1_name"}),
+        on=["admin1_pcode", "period"],
+        how="outer",
+    )
+    merged["admin1_name"] = merged["case_admin1_name"].combine_first(merged["climate_admin1_name"])
+    merged = merged.drop(columns=["case_admin1_name", "climate_admin1_name", "month"], errors="ignore")
+    merged = merged.sort_values(["admin1_pcode", "period"]).reset_index(drop=True)
+
+    n_provinces = int(merged["admin1_pcode"].nunique()) if not merged.empty else 0
+    merge_note = ""
+    if iso3 in CHANGED_UNITS:
+        merge_note = (
+            " For Thailand, Bueng Kan (TH38, split in 2011) is merged into "
+            "Nong Khai (TH43) for temporal consistency (Suttirat et al. 2026, p. 5)."
+        )
+    steps.append(
+        f"Loaded bundled monthly Admin1 dengue cases and Open-Meteo ERA5 climate "
+        f"for {n_provinces} provinces in {region} ({iso3}).{merge_note} "
+        f"Climate values come from one interior representative point per province "
+        f"(not an area-weighted raster average). No province-level population data "
+        f"are bundled in this version, so population and incidence_rate_per_100k remain null."
+    )
+
+    if lags or case_lags or climate_ma_windows:
+        if not merged.empty:
+            prov_frames = []
+            for _, grp in merged.groupby("admin1_pcode", sort=False):
+                g = grp.sort_values("period").copy()
+                if case_lags:
+                    g = add_lagged_case_features(g, case_lags, resolution=resolution)
+                if lags:
+                    g = add_lagged_climate_features(g, lags, resolution=resolution)
+                if climate_ma_windows:
+                    g = add_moving_average_climate_features(g, climate_ma_windows, resolution=resolution)
+                prov_frames.append(g)
+            merged = pd.concat(prov_frames, ignore_index=True).sort_values(
+                ["admin1_pcode", "period"]
+            ).reset_index(drop=True)
+        steps.append(
+            "Computed lagged and/or moving-average features strictly per province "
+            "(grouped by admin1_pcode, never across province boundaries). Because the "
+            "bundled regional climate series start at the first case month without a "
+            "prior buffer, the initial months of each province have empty lag columns."
+        )
+
+    def clean(value):
+        return None if value is None or pd.isna(value) else float(value)
+
+    records: list[PeriodRecord] = []
+    for _, row in merged.iterrows():
+        extra_lag_values = {}
+        for lag in lags:
+            for v_name in ("temperature", "precipitation", "temperature_min", "temperature_max"):
+                col = f"{v_name}_lag{lag}"
+                if col in row:
+                    extra_lag_values[col] = clean(row.get(col))
+        for lag in case_lags:
+            col = f"cases_lag{lag}"
+            if col in row:
+                extra_lag_values[col] = clean(row.get(col))
+        for w in climate_ma_windows:
+            for v_name in ("temperature", "precipitation", "temperature_min", "temperature_max"):
+                col = f"{v_name}_ma{w}"
+                if col in row:
+                    extra_lag_values[col] = clean(row.get(col))
+
+        records.append(
+            PeriodRecord(
+                period=str(row["period"]),
+                admin1_pcode=str(row["admin1_pcode"]),
+                admin1_name=str(row["admin1_name"]),
+                case_count=clean(row.get("value")),
+                population=None,
+                incidence_rate_per_100k=None,
+                temperature_mean_c=clean(row.get("temperature_2m_mean")) if "temperature" in variables else None,
+                temperature_min_c=clean(row.get("temperature_2m_min")) if "temperature_min" in variables else None,
+                temperature_max_c=clean(row.get("temperature_2m_max")) if "temperature_max" in variables else None,
+                precipitation_sum_mm=clean(row.get("precipitation_sum")) if "precipitation" in variables else None,
+                **extra_lag_values,
+            )
+        )
+
+    steps.append(
+        "Correlations are only computed at country level (pooling provinces would "
+        "mix spatial and temporal variation)."
+    )
+
+    coverage_data, coverage_step = analyze_data_coverage(
+        records=records,
+        disease_key=disease_key,
+        region=region,
+        variables=variables,
+        case_data_source="builtin",
+        climate_source="open-meteo-era5",
+        population_source="worldbank",
+        start_date=start,
+        end_date=end,
+        resolution=resolution,
+    )
+    steps.append(coverage_step)
+
+    # Report provinces with fewer months than requested
+    expected_months = len(pd.period_range(start=start.strftime("%Y-%m"), end=end.strftime("%Y-%m"), freq="M"))
+    if not merged.empty and expected_months > 0:
+        incomplete_notes = []
+        for pcode, grp in merged.groupby("admin1_pcode", sort=True):
+            with_cases = grp.dropna(subset=["value"])
+            if len(with_cases) < expected_months:
+                pname = str(grp["admin1_name"].iloc[0])
+                if with_cases.empty:
+                    incomplete_notes.append(f"{pcode} {pname} (no case data)")
+                else:
+                    incomplete_notes.append(
+                        f"{pcode} {pname} ({len(with_cases)}/{expected_months} months, "
+                        f"{with_cases['period'].min()}..{with_cases['period'].max()})"
+                    )
+        if incomplete_notes:
+            steps.append(
+                f"Provinces with fewer case-count months than requested ({expected_months}): "
+                + "; ".join(incomplete_notes)
+                + "."
+            )
+
+    return steps, records, resolution, None, None, coverage_data
+
+
 def run_integration(
     disease_key: str,
     region: str,
@@ -138,12 +310,25 @@ def run_integration(
     lag_periods: list[int] | None = None,
     case_lag_periods: list[int] | None = None,
     climate_moving_average: list[int] | None = None,
+    spatial_level: str = "country",
 ):
     disease = DISEASES[disease_key]
     steps: list[str] = []
     lags = sorted(list(set(lag_periods or [])))
     case_lags = sorted(list(set(case_lag_periods or [])))
     climate_ma_windows = sorted(list(set(climate_moving_average or [])))
+
+    if spatial_level == "admin1":
+        return _run_admin1_integration(
+            disease_key=disease_key,
+            region=region,
+            variables=variables,
+            start=start,
+            end=end,
+            lags=lags,
+            case_lags=case_lags,
+            climate_ma_windows=climate_ma_windows,
+        )
 
     coords = REGIONS[region]
     lag_req_str = f", lag_periods={lags}" if lags else ""

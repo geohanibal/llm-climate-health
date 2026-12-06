@@ -321,6 +321,10 @@ class I18n {
       'tmdNotConfigured': 'TMD არ არის კონფიგურირებული API გასაღებებით.',
       'selectedFile': 'არჩეული ფაილი: {file}',
       'selectedIndicator': 'არჩეული ინდიკატორი: {indicator}',
+      'spatialLevel': 'სივრცითი დონე',
+      'spatialLevelCountry': 'ქვეყანა',
+      'spatialLevelAdmin1': 'პროვინციები (Admin1)',
+      'chartCountryOnlyNote': 'გრაფიკი მხოლოდ ქვეყნის დონეზეა ხელმისაწვდომი.',
     },
 
     AppLanguage.en: {
@@ -534,6 +538,10 @@ class I18n {
       'tmdNotConfigured': 'TMD is not configured with API credentials.',
       'selectedFile': 'Selected file: {file}',
       'selectedIndicator': 'Selected indicator: {indicator}',
+      'spatialLevel': 'Spatial level',
+      'spatialLevelCountry': 'Country',
+      'spatialLevelAdmin1': 'Provinces (Admin1)',
+      'chartCountryOnlyNote': 'Chart is only available at country level.',
     },
 
     AppLanguage.de: {
@@ -747,6 +755,10 @@ class I18n {
       'tmdNotConfigured': 'TMD ist nicht mit API-Zugangsdaten konfiguriert.',
       'selectedFile': 'Ausgewählte Datei: {file}',
       'selectedIndicator': 'Ausgewählter Indikator: {indicator}',
+      'spatialLevel': 'Räumliche Ebene',
+      'spatialLevelCountry': 'Land',
+      'spatialLevelAdmin1': 'Provinzen (Admin1)',
+      'chartCountryOnlyNote': 'Das Diagramm ist nur auf Länderebene verfügbar.',
     },
   };
 }

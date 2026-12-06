@@ -34,6 +34,9 @@ class IntegrationRequestParams {
   /// Lagged climate columns to add (FR-23), e.g. [1, 3]; empty = none.
   final List<int> lagPeriods;
 
+  /// Spatial level (FR-28): 'country' or 'admin1' (provinces).
+  final String spatialLevel;
+
   const IntegrationRequestParams({
     required this.disease,
     required this.region,
@@ -57,5 +60,6 @@ class IntegrationRequestParams {
     this.populationUploadBytes,
     this.populationUploadFileName,
     this.lagPeriods = const [],
+    this.spatialLevel = 'country',
   });
 }

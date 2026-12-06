@@ -27,6 +27,7 @@ from app.config import (
     DISEASES,
     DISEASES_WITH_DATA,
     POPULATION_SOURCES,
+    REGIONAL_CASE_DATA_SOURCES,
     REGIONS,
     SYSTEM_VERSION,
     TMD_API_UID,
@@ -259,8 +260,28 @@ def _validate_common(req: IntegrationRequest | SourceComparisonRequest) -> None:
         )
 
 
+def _validate_admin1_request(req: IntegrationRequest) -> None:
+    if req.disease != "dengue":
+        raise HTTPException(400, "Admin1 spatial_level currently supports disease='dengue' only.")
+    iso3 = REGIONS[req.region]["iso3"]
+    if iso3 not in REGIONAL_CASE_DATA_SOURCES:
+        supported = ", ".join(sorted(REGIONAL_CASE_DATA_SOURCES.keys()))
+        raise HTTPException(
+            400,
+            f"Admin1 regional data are only available for {supported}; got {req.region} ({iso3}).",
+        )
+    if req.case_data_source != "builtin":
+        raise HTTPException(400, "Admin1 spatial_level requires case_data_source='builtin'.")
+    if req.climate_source != "open-meteo-era5":
+        raise HTTPException(400, "Admin1 spatial_level requires climate_source='open-meteo-era5'.")
+    if req.aggregation != "native":
+        raise HTTPException(400, "Admin1 spatial_level requires aggregation='native' (monthly).")
+
+
 def _validate_for_builtin_source(req: IntegrationRequest) -> None:
     _validate_common(req)
+    if req.spatial_level == "admin1":
+        _validate_admin1_request(req)
     supported_regions = DISEASES_WITH_DATA.get(req.disease, set())
     if req.case_data_source == "builtin" and req.region not in supported_regions:
         raise HTTPException(
@@ -313,6 +334,14 @@ def _build_licenses(req: IntegrationRequest) -> list[str]:
     order as `sources` (climate, case counts, population). Exported with the
     data so a reuser knows under which conditions it may be shared (FR-25;
     Clarke et al. 2024, p. 12)."""
+    if req.spatial_level == "admin1":
+        iso3 = REGIONS[req.region]["iso3"]
+        reg_meta = REGIONAL_CASE_DATA_SOURCES[iso3]
+        return [
+            f"Climate data: {CLIMATE_SOURCES['open-meteo-era5']['license']}",
+            f"Case counts: {reg_meta['case_license']}",
+            f"Administrative boundaries: {reg_meta['boundary_license']}",
+        ]
     if req.case_data_source == "builtin":
         case_license = DISEASES[req.disease].license
     else:
@@ -377,11 +406,20 @@ def _build_response(
             "citation",
             "World Bank Group (2024), World Development Indicators: Population, total (SP.POP.TOTL)",
         )
-    sources = [
-        climate_citation,
-        case_source_citation,
-        f"Demographics & Population: {pop_citation}",
-    ]
+    if req.spatial_level == "admin1":
+        iso3 = REGIONS[req.region]["iso3"]
+        reg_meta = REGIONAL_CASE_DATA_SOURCES[iso3]
+        sources = [
+            f"Climate data (one representative point per province): {CLIMATE_SOURCES['open-meteo-era5']['citation']}",
+            f"Case counts: {reg_meta['case_source_label']} — {reg_meta['case_citation']}",
+            f"Administrative boundaries: {reg_meta['boundary_source_label']} — {reg_meta['boundary_citation']}",
+        ]
+    else:
+        sources = [
+            climate_citation,
+            case_source_citation,
+            f"Demographics & Population: {pop_citation}",
+        ]
     return IntegrationResponse(
         request_echo=req,
         resolution=resolution,
@@ -425,6 +463,7 @@ def integrate(req: IntegrationRequest):
         lag_periods=tuple(sorted(req.lag_periods)),
         case_lag_periods=tuple(sorted(req.case_lag_periods)),
         climate_moving_average=tuple(sorted(req.climate_moving_average)),
+        spatial_level=req.spatial_level,
     )
     hit = cache.get(cache_key)
     if hit is not None:
@@ -474,6 +513,7 @@ def integrate(req: IntegrationRequest):
         lag_periods=req.lag_periods,
         case_lag_periods=req.case_lag_periods,
         climate_moving_average=req.climate_moving_average,
+        spatial_level=req.spatial_level,
     )
     transformation_audit = None
     if audit_data:
@@ -651,6 +691,7 @@ async def integrate_with_upload(
         lag_periods=req.lag_periods,
         case_lag_periods=req.case_lag_periods,
         climate_moving_average=req.climate_moving_average,
+        spatial_level=req.spatial_level,
     )
     transformation_audit = None
     if audit_data:

@@ -7,6 +7,8 @@ library;
 
 class PeriodRecord {
   final String period;
+  final String? admin1Pcode;
+  final String? admin1Name;
   final double? caseCount;
   final double? population;
   final double? incidenceRatePer100k;
@@ -22,6 +24,8 @@ class PeriodRecord {
 
   const PeriodRecord({
     required this.period,
+    this.admin1Pcode,
+    this.admin1Name,
     this.caseCount,
     this.population,
     this.incidenceRatePer100k,
@@ -39,6 +43,8 @@ class PeriodRecord {
   factory PeriodRecord.fromJson(Map<String, dynamic> json) {
     return PeriodRecord(
       period: json['period'] as String,
+      admin1Pcode: json['admin1_pcode'] as String?,
+      admin1Name: json['admin1_name'] as String?,
       caseCount: (json['case_count'] as num?)?.toDouble(),
       population: (json['population'] as num?)?.toDouble(),
       incidenceRatePer100k: (json['incidence_rate_per_100k'] as num?)?.toDouble(),
@@ -54,6 +60,8 @@ class PeriodRecord {
   }
 
   Map<String, dynamic> toJson() => {
+        if (admin1Pcode != null) 'admin1_pcode': admin1Pcode,
+        if (admin1Name != null) 'admin1_name': admin1Name,
         'period': period,
         'case_count': caseCount,
         'population': population,

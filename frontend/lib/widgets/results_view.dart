@@ -41,6 +41,9 @@ class ResultsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin1 = (result.requestEcho['spatial_level'] as String?) == 'admin1' ||
+        result.data.any((r) => r.admin1Pcode != null);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -101,7 +104,21 @@ class ResultsView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 16),
-        CaseChartCard(data: result.data, resolution: result.resolution),
+        if (isAdmin1)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(I18n.t('chartCountryOnlyNote'))),
+                ],
+              ),
+            ),
+          )
+        else
+          CaseChartCard(data: result.data, resolution: result.resolution),
         const SizedBox(height: 16),
         DatasetTableCard(result: result),
         const SizedBox(height: 16),

@@ -144,6 +144,7 @@ class ApiClient {
         'population_indicator_code': params.populationIndicatorCode,
         'population_indicator_name': params.populationIndicatorName,
         'lag_periods': params.lagPeriods,
+        'spatial_level': params.spatialLevel,
       }),
     );
     _throwIfNotOk(response);

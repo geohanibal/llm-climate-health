@@ -57,11 +57,22 @@ class DatasetExportService {
   /// when at least one row has them, so older-style requests keep the
   /// original six-column layout.
   String toCsv(List<PeriodRecord> data) {
+    final hasAdmin1 = data.any((r) => r.admin1Pcode != null);
     final hasMin = data.any((r) => r.temperatureMinC != null);
     final hasMax = data.any((r) => r.temperatureMaxC != null);
     final lagColumns = PeriodRecord.lagColumnNames(data);
 
+    String csvCell(String? v) {
+      if (v == null) return '';
+      if (v.contains(',') || v.contains('"') || v.contains('\n')) {
+        return '"${v.replaceAll('"', '""')}"';
+      }
+      return v;
+    }
+
     final header = [
+      if (hasAdmin1) 'admin1_pcode',
+      if (hasAdmin1) 'admin1_name',
       'period',
       'case_count',
       'population',
@@ -76,6 +87,8 @@ class DatasetExportService {
     final buffer = StringBuffer('$header\n');
     for (final record in data) {
       final row = [
+        if (hasAdmin1) csvCell(record.admin1Pcode),
+        if (hasAdmin1) csvCell(record.admin1Name),
         record.period,
         record.caseCount ?? '',
         record.population ?? '',

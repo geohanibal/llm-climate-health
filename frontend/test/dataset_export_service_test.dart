@@ -257,4 +257,45 @@ void main() {
     expect(lines[1], '2020-01,,,,26.0,10.0,3.0,25.0');
     expect(lines[2], '2020-02,,,,,,,');
   });
+
+  test('admin1 export includes admin1_pcode/admin1_name columns and spatial_level=admin1 metadata', () {
+    const admin1Data = [
+      PeriodRecord(
+        period: '2010-01',
+        admin1Pcode: 'TH10',
+        admin1Name: 'Bangkok',
+        caseCount: 120.0,
+        temperatureMeanC: 27.5,
+        precipitationSumMm: 12.0,
+      ),
+    ];
+    const admin1Result = IntegrationResult(
+      disease: 'dengue',
+      region: 'Thailand',
+      resolution: 'month',
+      requestEcho: {'spatial_level': 'admin1'},
+      steps: ['Admin1 step'],
+      explanation: 'test',
+      explanationSource: 'fallback',
+      data: admin1Data,
+      sources: ['Open-Meteo', 'OpenDengue', 'HDX'],
+      licenses: ['CC BY 4.0', 'CC BY 4.0', 'CC BY-IGO'],
+      cached: false,
+      lastVerified: '2026-12-06T12:00:00Z',
+    );
+
+    final fake = _FakeDownloadService();
+    DatasetExportService(download: fake).export(admin1Result, ExportFormat.csv, exportedAt: exportedAt);
+
+    final csvLines = const LineSplitter().convert(fake.downloads[0].content.trim());
+    expect(
+      csvLines[0],
+      'admin1_pcode,admin1_name,period,case_count,population,incidence_rate_per_100k,temperature_mean_c,precipitation_sum_mm',
+    );
+    expect(csvLines[1], 'TH10,Bangkok,2010-01,120.0,,,27.5,12.0');
+
+    final metaJson = jsonDecode(fake.downloads[1].content) as Map<String, dynamic>;
+    expect(metaJson['spatial_level'], 'admin1');
+    expect((metaJson['columns'] as Map).keys.take(3).toList(), ['admin1_pcode', 'admin1_name', 'period']);
+  });
 }

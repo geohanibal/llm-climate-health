@@ -34,6 +34,7 @@ class IntegrationRequest(BaseModel):
     lag_periods: list[int] = Field(default_factory=list)
     case_lag_periods: list[int] = Field(default_factory=list)
     climate_moving_average: list[int] = Field(default_factory=list)
+    spatial_level: Literal["country", "admin1"] = "country"
 
     @field_validator("lag_periods")
     @classmethod

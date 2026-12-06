@@ -47,9 +47,11 @@ class RequestFormCard extends StatefulWidget {
 class RequestFormCardState extends State<RequestFormCard> {
   static final DateTime _minDate = DateTime(1990, 1, 1);
   static final DateTime _maxDate = DateTime.now();
+  static const Set<String> _admin1Regions = {'Thailand', 'Laos', 'Sri Lanka', 'El Salvador'};
 
   late String _disease = widget.options.diseases.keys.first;
   late String? _region = _initialRegion();
+  String _spatialLevel = 'country';
   final Set<String> _variables = {'temperature', 'precipitation'};
 
   /// Selected lags (FR-23): each adds one shifted copy of every climate
@@ -171,7 +173,12 @@ class RequestFormCardState extends State<RequestFormCard> {
       _whoIndicatorName = null;
       _whoIndicatorDisease = null;
     }
+    if (!_canUseAdmin1) {
+      _spatialLevel = 'country';
+    }
   }
+
+  bool get _canUseAdmin1 => _disease == 'dengue' && _admin1Regions.contains(_region);
 
   void _onDiseaseChanged(String disease) {
     setState(() {
@@ -482,6 +489,7 @@ class RequestFormCardState extends State<RequestFormCard> {
             _populationSource == 'custom_upload' ? _populationUploadBytes : null,
         populationUploadFileName:
             _populationSource == 'custom_upload' ? _populationUploadFileName : null,
+        spatialLevel: _canUseAdmin1 ? _spatialLevel : 'country',
       ),
     );
   }
@@ -507,6 +515,10 @@ class RequestFormCardState extends State<RequestFormCard> {
               _buildRegionField(),
             ],
           ),
+          if (_canUseAdmin1) ...[
+            const SizedBox(height: 12),
+            _buildSpatialLevelSelector(),
+          ],
           const SizedBox(height: 16),
           Text('Climate variables', style: Theme.of(context).textTheme.labelLarge),
           _buildVariableChips(),
@@ -556,6 +568,44 @@ class RequestFormCardState extends State<RequestFormCard> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSpatialLevelSelector() {
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLocale,
+      builder: (context, lang, _) {
+        return DropdownButtonFormField<String>(
+          key: const Key('spatial_level_selector'),
+          initialValue: _spatialLevel,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: I18n.t('spatialLevel', lang: lang),
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            DropdownMenuItem(
+              value: 'country',
+              child: Text(I18n.t('spatialLevelCountry', lang: lang)),
+            ),
+            DropdownMenuItem(
+              value: 'admin1',
+              child: Text(I18n.t('spatialLevelAdmin1', lang: lang)),
+            ),
+          ],
+          onChanged: (v) {
+            if (v == null) return;
+            setState(() {
+              _spatialLevel = v;
+              if (v == 'admin1') {
+                _aggregation = 'native';
+                _climateSource = 'open-meteo-era5';
+                _caseDataSource = 'builtin';
+              }
+            });
+          },
+        );
+      },
     );
   }
 

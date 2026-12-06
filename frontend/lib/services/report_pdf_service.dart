@@ -46,6 +46,8 @@ class ReportPdfService {
     required String disease,
     required String region,
   }) async {
+    final isAdmin1 = (result.requestEcho['spatial_level'] as String?) == 'admin1' ||
+        result.data.any((r) => r.admin1Pcode != null);
     final doc = pw.Document();
 
     doc.addPage(
@@ -93,6 +95,13 @@ class ReportPdfService {
             _coverageTable(result.dataCoverage.where((c) => c.missingCount > 0).toList()),
           ],
           pw.SizedBox(height: 12),
+          if (isAdmin1) ...[
+            pw.Text(
+              'Note: Chart and correlations are only available at country level.',
+              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+            ),
+            pw.SizedBox(height: 8),
+          ],
           _sectionTitle('Integrated dataset'),
           _datasetTable(result),
           pw.SizedBox(height: 12),
@@ -173,11 +182,14 @@ class ReportPdfService {
   /// out on purpose: they would make the page too wide and are available in
   /// the CSV/JSON export.
   pw.Widget _datasetTable(IntegrationResult result) {
+    final hasAdmin1 = result.data.any((r) => r.admin1Pcode != null);
     final hasMin = result.data.any((r) => r.temperatureMinC != null);
     final hasMax = result.data.any((r) => r.temperatureMaxC != null);
     String temp(double? v) => v != null ? v.toStringAsFixed(1) : '-';
     return pw.TableHelper.fromTextArray(
       headers: [
+        if (hasAdmin1) 'P-code',
+        if (hasAdmin1) 'Province',
         'Period',
         'Cases',
         'Population',
@@ -189,6 +201,8 @@ class ReportPdfService {
       ],
       data: result.data
           .map((r) => [
+                if (hasAdmin1) _clean(r.admin1Pcode ?? ''),
+                if (hasAdmin1) _clean(r.admin1Name ?? ''),
                 r.period,
                 _clean(Formatting.caseCount(r.caseCount)),
                 _clean(Formatting.population(r.population)),
