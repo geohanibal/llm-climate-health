@@ -149,3 +149,91 @@ def test_integrate_admin1_preserves_missing_case_months_for_lka_2000(client):
     assert len(lk5_rows) == 12
     assert all(r["case_count"] is None for r in lk5_rows)
     assert all(r["temperature_mean_c"] is not None for r in lk5_rows)
+
+
+def test_admin1_units_thailand_and_unsupported_region(client):
+    resp = client.get("/api/admin1-units", params={"region": "Thailand"})
+    assert resp.status_code == 200
+    units = resp.json()
+    assert len(units) == 76
+    pcodes = {u["admin1_pcode"] for u in units}
+    assert "TH38" not in pcodes
+    assert {"admin1_pcode": "TH10", "admin1_name": "Bangkok"} in units
+    names = [u["admin1_name"] for u in units]
+    assert names == sorted(names)
+
+    bad = client.get("/api/admin1-units", params={"region": "Brazil"})
+    assert bad.status_code == 400
+
+
+def test_integrate_admin1_selected_provinces_matches_all_provinces(client):
+    base_payload = {
+        "disease": "dengue",
+        "region": "Thailand",
+        "variables": ["temperature"],
+        "start_date": "2010-01-01",
+        "end_date": "2010-12-31",
+        "aggregation": "native",
+        "climate_source": "open-meteo-era5",
+        "case_data_source": "builtin",
+        "spatial_level": "admin1",
+        "lag_periods": [1],
+    }
+    all_resp = client.post("/api/integrate", json=base_payload)
+    assert all_resp.status_code == 200
+    all_rows = {
+        (r["admin1_pcode"], r["period"]): r for r in all_resp.json()["data"]
+    }
+
+    sel_resp = client.post(
+        "/api/integrate",
+        json={**base_payload, "admin1_codes": ["TH50", "TH10", "TH50"]},
+    )
+    assert sel_resp.status_code == 200
+    sel_body = sel_resp.json()
+    assert sel_body["request_echo"]["admin1_codes"] == ["TH10", "TH50"]
+    sel_rows = sel_body["data"]
+    assert len(sel_rows) == 24
+    assert {r["admin1_pcode"] for r in sel_rows} == {"TH10", "TH50"}
+    for row in sel_rows:
+        assert row == all_rows[(row["admin1_pcode"], row["period"])]
+    assert any(
+        s.startswith("Selected provinces: 2 of 76 (") for s in sel_body["steps"]
+    )
+
+
+def test_integrate_admin1_codes_validation(client):
+    base = {
+        "disease": "dengue",
+        "region": "Thailand",
+        "variables": ["temperature"],
+        "start_date": "2010-01-01",
+        "end_date": "2010-12-31",
+        "aggregation": "native",
+        "climate_source": "open-meteo-era5",
+        "case_data_source": "builtin",
+        "spatial_level": "admin1",
+    }
+
+    # Unknown code -> 400 listing the unknown code
+    r_unknown = client.post("/api/integrate", json={**base, "admin1_codes": ["TH99"]})
+    assert r_unknown.status_code == 400
+    assert "TH99" in r_unknown.json()["detail"]
+
+    # TH38 -> 400 with Bueng Kan merged message
+    r_th38 = client.post("/api/integrate", json={**base, "admin1_codes": ["TH38"]})
+    assert r_th38.status_code == 400
+    detail = r_th38.json()["detail"]
+    assert "Bueng Kan" in detail and "TH43" in detail
+
+    # admin1_codes with spatial_level="country" -> 400
+    r_country = client.post(
+        "/api/integrate",
+        json={**base, "spatial_level": "country", "admin1_codes": ["TH10"]},
+    )
+    assert r_country.status_code == 400
+
+    # Empty list behaves identically to omitted (all 76 provinces)
+    r_empty = client.post("/api/integrate", json={**base, "admin1_codes": []})
+    assert r_empty.status_code == 200
+    assert len(r_empty.json()["data"]) == 76 * 12

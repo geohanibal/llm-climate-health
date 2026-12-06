@@ -37,6 +37,9 @@ class IntegrationRequestParams {
   /// Spatial level (FR-28): 'country' or 'admin1' (provinces).
   final String spatialLevel;
 
+  /// Optional Admin1 P-codes filter when [spatialLevel] == 'admin1'.
+  final List<String>? admin1Codes;
+
   const IntegrationRequestParams({
     required this.disease,
     required this.region,
@@ -61,5 +64,6 @@ class IntegrationRequestParams {
     this.populationUploadFileName,
     this.lagPeriods = const [],
     this.spatialLevel = 'country',
+    this.admin1Codes,
   });
 }

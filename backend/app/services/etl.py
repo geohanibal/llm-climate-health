@@ -13,6 +13,7 @@ from app.config import CLIMATE_SOURCES, DISEASES, POPULATION_SOURCES, REGIONS, D
 from app.models import PeriodRecord
 from app.services.case_data import (
     CHANGED_UNITS,
+    get_admin1_units,
     get_builtin_case_data,
     get_case_data_from_upload,
     get_case_data_from_url,
@@ -127,6 +128,7 @@ def _run_admin1_integration(
     lags: list[int],
     case_lags: list[int],
     climate_ma_windows: list[int],
+    admin1_codes: list[str] | None = None,
 ):
     """Run province-level (Admin1) monthly integration from bundled CSVs without
     network calls. Lags and moving averages are computed strictly per province
@@ -148,6 +150,14 @@ def _run_admin1_integration(
 
     case_df = load_dengue_admin1(iso3, start, end, merge_changed_units=True)
     climate_df = load_climate_admin1(iso3, start, end)
+
+    all_units = get_admin1_units(iso3)
+    total_units = len(all_units)
+    if admin1_codes:
+        # Filter before computing lags/moving averages; each province's series
+        # remains independent so values are identical to the all-provinces run.
+        case_df = case_df[case_df["admin1_pcode"].isin(admin1_codes)]
+        climate_df = climate_df[climate_df["admin1_pcode"].isin(admin1_codes)]
 
     case_df = case_df.copy()
     # The bundled file holds all four variables; keep only the requested ones so
@@ -184,6 +194,17 @@ def _run_admin1_integration(
         f"(not an area-weighted raster average). No province-level population data "
         f"are bundled in this version, so population and incidence_rate_per_100k remain null."
     )
+    if admin1_codes:
+        unit_name_by_code = {u["admin1_pcode"]: u["admin1_name"] for u in all_units}
+        selected_names = [unit_name_by_code.get(c, c) for c in admin1_codes]
+        if len(admin1_codes) <= 10:
+            steps.append(
+                f"Selected provinces: {len(admin1_codes)} of {total_units} ({', '.join(selected_names)})."
+            )
+        else:
+            steps.append(
+                f"Selected provinces: {len(admin1_codes)} of {total_units}."
+            )
 
     if lags or case_lags or climate_ma_windows:
         if not merged.empty:
@@ -311,6 +332,7 @@ def run_integration(
     case_lag_periods: list[int] | None = None,
     climate_moving_average: list[int] | None = None,
     spatial_level: str = "country",
+    admin1_codes: list[str] | None = None,
 ):
     disease = DISEASES[disease_key]
     steps: list[str] = []
@@ -328,6 +350,7 @@ def run_integration(
             lags=lags,
             case_lags=case_lags,
             climate_ma_windows=climate_ma_windows,
+            admin1_codes=admin1_codes,
         )
 
     coords = REGIONS[region]

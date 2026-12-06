@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:climate_health_frontend/core/localization.dart';
+import 'package:climate_health_frontend/models/admin1_unit.dart';
 import 'package:climate_health_frontend/models/data_source_info.dart';
 import 'package:climate_health_frontend/models/disease_info.dart';
 import 'package:climate_health_frontend/models/integration_request_params.dart';
@@ -61,7 +62,12 @@ PlatformOptions _options({
   );
 }
 
-Widget _wrap(PlatformOptions options, {Key? formKey, ValueChanged<IntegrationRequestParams>? onSubmit}) {
+Widget _wrap(
+  PlatformOptions options, {
+  Key? formKey,
+  ValueChanged<IntegrationRequestParams>? onSubmit,
+  Future<List<Admin1Unit>> Function(String region)? fetchAdmin1Units,
+}) {
   return MaterialApp(
     home: Scaffold(
       body: SingleChildScrollView(
@@ -70,6 +76,7 @@ Widget _wrap(PlatformOptions options, {Key? formKey, ValueChanged<IntegrationReq
           options: options,
           isSubmitting: false,
           onSubmit: onSubmit ?? (_) {},
+          fetchAdmin1Units: fetchAdmin1Units,
         ),
       ),
     ),
@@ -466,5 +473,89 @@ void main() {
     key.currentState!.applyPrefill(const ParsedRequest(disease: 'malaria', region: 'Thailand', notes: 'test'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('spatial_level_selector')), findsNothing);
+  });
+
+  testWidgets('spatial level selector offers 3 options and Selected provinces filters & disables Run at 0', (tester) async {
+    IntegrationRequestParams? submitted;
+    final options = _options(
+      diseases: const {
+        'dengue': DiseaseInfo(
+          key: 'dengue',
+          label: 'Dengue',
+          nativeResolution: 'month',
+          regions: ['Thailand', 'Laos'],
+          regionCoverage: {},
+        ),
+      },
+      regions: const {
+        'Thailand': RegionInfo(label: 'Thailand', lat: 15.87, lon: 100.99),
+        'Laos': RegionInfo(label: 'Laos', lat: 19.85, lon: 102.49),
+      },
+    );
+
+    Future<List<Admin1Unit>> mockFetch(String region) async {
+      if (region == 'Thailand') {
+        return const [
+          Admin1Unit(admin1Pcode: 'TH10', admin1Name: 'Bangkok'),
+          Admin1Unit(admin1Pcode: 'TH50', admin1Name: 'Chiang Mai'),
+          Admin1Unit(admin1Pcode: 'TH83', admin1Name: 'Phuket'),
+        ];
+      }
+      return const [
+        Admin1Unit(admin1Pcode: 'LA01', admin1Name: 'Vientiane'),
+      ];
+    }
+
+    final key = GlobalKey<RequestFormCardState>();
+    await tester.pumpWidget(
+      _wrap(
+        options,
+        formKey: key,
+        onSubmit: (p) => submitted = p,
+        fetchAdmin1Units: mockFetch,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Select Thailand (sorted order puts Laos first)
+    key.currentState!.applyPrefill(const ParsedRequest(region: 'Thailand', notes: 'test'));
+    await tester.pumpAndSettle();
+
+    // Open spatial level dropdown and verify all 3 options
+    await tester.ensureVisible(find.byKey(const Key('spatial_level_selector')));
+    await tester.tap(find.byKey(const Key('spatial_level_selector')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(I18n.t('spatialLevelCountry')), findsWidgets);
+    expect(find.text(I18n.t('spatialLevelAdmin1')), findsOneWidget);
+    expect(find.text(I18n.t('spatialLevelSelectedProvinces')), findsOneWidget);
+
+    // Pick "Selected provinces"
+    await tester.tap(find.text(I18n.t('spatialLevelSelectedProvinces')).last);
+    await tester.pumpAndSettle();
+
+    // With 0 selected, Run is disabled and hint is shown
+    expect(find.byKey(const Key('selected_provinces_hint')), findsOneWidget);
+    final runButton0 = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Run integration'),
+    );
+    expect(runButton0.onPressed, isNull);
+    expect(find.text('0 of 3 selected'), findsOneWidget);
+
+    // Select 2 provinces (TH50 and TH10)
+    await tester.tap(find.byKey(const Key('province_checkbox_TH50')));
+    await tester.tap(find.byKey(const Key('province_checkbox_TH10')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 of 3 selected'), findsOneWidget);
+    expect(find.byKey(const Key('selected_provinces_hint')), findsNothing);
+
+    await tester.ensureVisible(find.text('Run integration'));
+    await tester.tap(find.text('Run integration'));
+    await tester.pumpAndSettle();
+
+    expect(submitted, isNotNull);
+    expect(submitted!.spatialLevel, 'admin1');
+    expect(submitted!.admin1Codes, ['TH10', 'TH50']);
   });
 }

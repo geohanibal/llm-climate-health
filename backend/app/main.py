@@ -36,6 +36,7 @@ from app.config import (
 from pydantic import BaseModel
 
 from app.models import (
+    Admin1Unit,
     ChatRequest,
     ChatResponse,
     DataCoverage,
@@ -49,6 +50,7 @@ from app.models import (
     SourceComparisonResponse,
 )
 from app.services import cache
+from app.services.case_data import get_admin1_units
 from app.services.chat import process_chat
 from app.services.source_comparison import compare_sources
 from app.services.etl import run_integration
@@ -134,6 +136,22 @@ def options():
         "population_sources": POPULATION_SOURCES,
         "tmd_configured": bool(TMD_API_UID and TMD_API_UKEY),
     }
+
+
+@app.get("/api/admin1-units", response_model=list[Admin1Unit])
+def admin1_units_endpoint(region: str):
+    """Returns the sorted list of Admin1 provinces available in the bundled
+    regional integration output for `region` (offline, no network)."""
+    if region not in REGIONS:
+        raise HTTPException(400, f"Region '{region}' is not available in this demo yet.")
+    iso3 = REGIONS[region]["iso3"]
+    if iso3 not in REGIONAL_CASE_DATA_SOURCES:
+        supported = ", ".join(sorted(REGIONAL_CASE_DATA_SOURCES.keys()))
+        raise HTTPException(
+            400,
+            f"Admin1 regional data are only available for {supported}; got {region} ({iso3}).",
+        )
+    return get_admin1_units(iso3)
 
 
 class ParseRequestBody(BaseModel):
@@ -276,12 +294,27 @@ def _validate_admin1_request(req: IntegrationRequest) -> None:
         raise HTTPException(400, "Admin1 spatial_level requires climate_source='open-meteo-era5'.")
     if req.aggregation != "native":
         raise HTTPException(400, "Admin1 spatial_level requires aggregation='native' (monthly).")
+    if req.admin1_codes:
+        if iso3 == "THA" and "TH38" in req.admin1_codes:
+            raise HTTPException(
+                400,
+                "Bueng Kan (TH38) is merged into Nong Khai (TH43) following Suttirat et al. (2026, p. 5); select TH43 instead.",
+            )
+        valid_codes = {u["admin1_pcode"] for u in get_admin1_units(iso3)}
+        unknown = [c for c in req.admin1_codes if c not in valid_codes]
+        if unknown:
+            raise HTTPException(
+                400,
+                f"Unknown admin1_codes for {req.region} ({iso3}): {', '.join(unknown)}.",
+            )
 
 
 def _validate_for_builtin_source(req: IntegrationRequest) -> None:
     _validate_common(req)
     if req.spatial_level == "admin1":
         _validate_admin1_request(req)
+    elif req.admin1_codes:
+        raise HTTPException(400, "admin1_codes can only be used when spatial_level='admin1'.")
     supported_regions = DISEASES_WITH_DATA.get(req.disease, set())
     if req.case_data_source == "builtin" and req.region not in supported_regions:
         raise HTTPException(
@@ -464,6 +497,7 @@ def integrate(req: IntegrationRequest):
         case_lag_periods=tuple(sorted(req.case_lag_periods)),
         climate_moving_average=tuple(sorted(req.climate_moving_average)),
         spatial_level=req.spatial_level,
+        admin1_codes=tuple(req.admin1_codes or []),
     )
     hit = cache.get(cache_key)
     if hit is not None:
@@ -514,6 +548,7 @@ def integrate(req: IntegrationRequest):
         case_lag_periods=req.case_lag_periods,
         climate_moving_average=req.climate_moving_average,
         spatial_level=req.spatial_level,
+        admin1_codes=req.admin1_codes,
     )
     transformation_audit = None
     if audit_data:
@@ -692,6 +727,7 @@ async def integrate_with_upload(
         case_lag_periods=req.case_lag_periods,
         climate_moving_average=req.climate_moving_average,
         spatial_level=req.spatial_level,
+        admin1_codes=req.admin1_codes,
     )
     transformation_audit = None
     if audit_data:

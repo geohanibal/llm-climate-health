@@ -35,6 +35,7 @@ once real credentials are available (see that file's module docstring).
 |--------|---------------------------------|------------------------------------------------------------------|
 | GET    | `/api/health`                   | Liveness check                                                   |
 | GET    | `/api/options`                  | Diseases/regions/sources the frontend can offer                  |
+| GET    | `/api/admin1-units`             | Sorted Admin1 provinces available for a supported region (FR-28 / M2) |
 | POST   | `/api/parse-request`            | Free-text → best-effort request plan (prefill only, never runs)  |
 | POST   | `/api/integrate`                | Run the ETL pipeline for a JSON request (supports `lag_periods`) |
 | POST   | `/api/integrate/upload`         | Same pipeline, case data from an uploaded CSV (supports `lag_periods`) |
@@ -53,6 +54,7 @@ In addition to core parameters (`disease`, `region`, `start_date`, `end_date`, `
 - `case_lag_periods: list[int]` — optional list of temporal lags (1..6) for case counts (e.g. `[1, 2]`, producing `cases_lag<k>`; candidate FR-29 / A1b, Suttirat et al. 2026, pp. 9–10; Colón-González et al. 2021, p. 9). Fetches case data with a `max(k)`-period lag buffer before `start_date`; missing periods produce `NaN/null` (rule A20).
 - `climate_moving_average: list[int]` — optional list of trailing window lengths in periods (2..6) for climate moving averages (e.g. `[3]`, producing `<variable>_ma<w>` as the mean of lag 0 .. lag `w-1`, including the mean of monthly sums for precipitation; candidate FR-30, Colón-González et al. 2021, p. 9). Reuses the climate lag buffer; if any period in the window is missing, the result is `NaN/null` (rule A20).
 - `spatial_level: Literal["country", "admin1"] = "country"` — optional spatial granularity (FR-28 / Task M). When `"admin1"`, requires `disease="dengue"`, `region` in `{Thailand, Laos, Sri Lanka, El Salvador}`, `case_data_source="builtin"`, `climate_source="open-meteo-era5"`, and `aggregation="native"` (HTTP 400 otherwise). Runs offline from bundled regional CSVs (`load_dengue_admin1` + `load_climate_admin1`), adds `admin1_pcode` and `admin1_name` to each `PeriodRecord`, computes lags/moving averages strictly per province (`groupby admin1_pcode`, no prior lag buffer), leaves `population` / `incidence_rate_per_100k` `null` and `statistical_summary` `null` (country-level only), and emits OpenDengue V1.3, HDX COD-AB, and Open-Meteo ERA5 citations/licences.
+- `admin1_codes: list[str] | None = None` — optional province filter (Task M2). `None` or empty returns all provinces. When non-empty, requires `spatial_level="admin1"` and valid P-codes from `GET /api/admin1-units?region=<region>` (HTTP 400 for unknown codes, `spatial_level="country"`, or `TH38` Bueng Kan which is merged into `TH43` Nong Khai per Suttirat et al. 2026, p. 5). Deduplicated, sorted, included in the cache key, and applied before per-province lag computation.
 
 ## Provenance fields in the response (FR-25)
 

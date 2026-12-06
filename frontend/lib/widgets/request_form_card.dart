@@ -12,11 +12,13 @@ import 'package:flutter/material.dart';
 
 import '../core/localization.dart';
 import '../core/responsive.dart';
+import '../models/admin1_unit.dart';
 import '../models/data_source_info.dart';
 import '../models/integration_request_params.dart';
 import '../models/discovered_source.dart';
 import '../models/parsed_request.dart';
 import '../models/platform_options.dart';
+import '../services/api_client.dart';
 import 'population_search_dialog.dart';
 import 'section_card.dart';
 import 'source_search_dialog.dart';
@@ -30,12 +32,14 @@ class RequestFormCard extends StatefulWidget {
   final PlatformOptions options;
   final bool isSubmitting;
   final ValueChanged<IntegrationRequestParams> onSubmit;
+  final Future<List<Admin1Unit>> Function(String region)? fetchAdmin1Units;
 
   const RequestFormCard({
     super.key,
     required this.options,
     required this.isSubmitting,
     required this.onSubmit,
+    this.fetchAdmin1Units,
   });
 
   @override
@@ -51,7 +55,14 @@ class RequestFormCardState extends State<RequestFormCard> {
 
   late String _disease = widget.options.diseases.keys.first;
   late String? _region = _initialRegion();
-  String _spatialLevel = 'country';
+  String _spatialMode = 'country';
+  List<Admin1Unit> _admin1Units = [];
+  bool _loadingAdmin1Units = false;
+  String? _admin1LoadError;
+  String? _loadedAdmin1Region;
+  final Set<String> _selectedAdmin1Codes = {};
+  final TextEditingController _provinceSearchController = TextEditingController();
+  String _provinceSearchQuery = '';
   final Set<String> _variables = {'temperature', 'precipitation'};
 
   /// Selected lags (FR-23): each adds one shifted copy of every climate
@@ -98,6 +109,7 @@ class RequestFormCardState extends State<RequestFormCard> {
   void dispose() {
     _customUrlController.dispose();
     _customPopulationUrlController.dispose();
+    _provinceSearchController.dispose();
     super.dispose();
   }
 
@@ -174,7 +186,43 @@ class RequestFormCardState extends State<RequestFormCard> {
       _whoIndicatorDisease = null;
     }
     if (!_canUseAdmin1) {
-      _spatialLevel = 'country';
+      _spatialMode = 'country';
+      _resetAdmin1Selection();
+    }
+  }
+
+  void _resetAdmin1Selection() {
+    _selectedAdmin1Codes.clear();
+    _admin1Units = [];
+    _loadedAdmin1Region = null;
+    _admin1LoadError = null;
+    _loadingAdmin1Units = false;
+    _provinceSearchController.clear();
+    _provinceSearchQuery = '';
+  }
+
+  Future<void> _loadAdmin1Units() async {
+    final targetRegion = _region;
+    if (targetRegion == null || !_canUseAdmin1) return;
+    setState(() {
+      _loadingAdmin1Units = true;
+      _admin1LoadError = null;
+    });
+    try {
+      final loader = widget.fetchAdmin1Units ?? (r) => const ApiClient().fetchAdmin1Units(r);
+      final units = await loader(targetRegion);
+      if (!mounted || _region != targetRegion) return;
+      setState(() {
+        _admin1Units = units;
+        _loadedAdmin1Region = targetRegion;
+        _loadingAdmin1Units = false;
+      });
+    } catch (e) {
+      if (!mounted || _region != targetRegion) return;
+      setState(() {
+        _admin1LoadError = e.toString();
+        _loadingAdmin1Units = false;
+      });
     }
   }
 
@@ -185,13 +233,23 @@ class RequestFormCardState extends State<RequestFormCard> {
       _disease = disease;
       _reconcileSources();
     });
+    if (_canUseAdmin1 && _spatialMode == 'admin1_selected' && _loadedAdmin1Region != _region) {
+      _loadAdmin1Units();
+    }
   }
 
   void _onRegionChanged(String? region) {
+    final regionChanged = region != _region;
     setState(() {
       _region = region;
+      if (regionChanged) {
+        _resetAdmin1Selection();
+      }
       _reconcileSources();
     });
+    if (regionChanged && _canUseAdmin1 && _spatialMode == 'admin1_selected') {
+      _loadAdmin1Units();
+    }
   }
 
   void _onCaseDataSourceChanged(String source) {
@@ -354,6 +412,9 @@ class RequestFormCardState extends State<RequestFormCard> {
         _disease = r.disease!;
       }
       if (r.region != null && widget.options.regions.containsKey(r.region)) {
+        if (r.region != _region) {
+          _resetAdmin1Selection();
+        }
         _region = r.region;
       }
       if (r.variables != null && r.variables!.isNotEmpty) {
@@ -489,7 +550,10 @@ class RequestFormCardState extends State<RequestFormCard> {
             _populationSource == 'custom_upload' ? _populationUploadBytes : null,
         populationUploadFileName:
             _populationSource == 'custom_upload' ? _populationUploadFileName : null,
-        spatialLevel: _canUseAdmin1 ? _spatialLevel : 'country',
+        spatialLevel: (_canUseAdmin1 && _spatialMode != 'country') ? 'admin1' : 'country',
+        admin1Codes: (_canUseAdmin1 && _spatialMode == 'admin1_selected')
+            ? (_selectedAdmin1Codes.toList()..sort())
+            : null,
       ),
     );
   }
@@ -518,6 +582,10 @@ class RequestFormCardState extends State<RequestFormCard> {
           if (_canUseAdmin1) ...[
             const SizedBox(height: 12),
             _buildSpatialLevelSelector(),
+            if (_spatialMode == 'admin1_selected') ...[
+              const SizedBox(height: 10),
+              _buildProvinceSelector(),
+            ],
           ],
           const SizedBox(height: 16),
           Text('Climate variables', style: Theme.of(context).textTheme.labelLarge),
@@ -561,8 +629,27 @@ class RequestFormCardState extends State<RequestFormCard> {
           if (_caseDataSource == 'custom_upload') _buildUploadPicker(),
           const SizedBox(height: 20),
           if (_validationError != null) _buildValidationError(),
+          if (_canUseAdmin1 &&
+              _spatialMode == 'admin1_selected' &&
+              _selectedAdmin1Codes.isEmpty)
+            ValueListenableBuilder<AppLanguage>(
+              valueListenable: appLocale,
+              builder: (context, lang, _) => Padding(
+                key: const Key('selected_provinces_hint'),
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  I18n.t('selectAtLeastOneProvinceHint', lang: lang),
+                  style: TextStyle(fontSize: 12, color: Colors.orange[800]),
+                ),
+              ),
+            ),
           FilledButton.icon(
-            onPressed: widget.isSubmitting ? null : _submit,
+            onPressed: (widget.isSubmitting ||
+                    (_canUseAdmin1 &&
+                        _spatialMode == 'admin1_selected' &&
+                        _selectedAdmin1Codes.isEmpty))
+                ? null
+                : _submit,
             icon: const Icon(Icons.play_arrow),
             label: const Text('Run integration'),
           ),
@@ -577,7 +664,7 @@ class RequestFormCardState extends State<RequestFormCard> {
       builder: (context, lang, _) {
         return DropdownButtonFormField<String>(
           key: const Key('spatial_level_selector'),
-          initialValue: _spatialLevel,
+          initialValue: _spatialMode,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: I18n.t('spatialLevel', lang: lang),
@@ -589,21 +676,162 @@ class RequestFormCardState extends State<RequestFormCard> {
               child: Text(I18n.t('spatialLevelCountry', lang: lang)),
             ),
             DropdownMenuItem(
-              value: 'admin1',
+              value: 'admin1_all',
               child: Text(I18n.t('spatialLevelAdmin1', lang: lang)),
+            ),
+            DropdownMenuItem(
+              value: 'admin1_selected',
+              child: Text(I18n.t('spatialLevelSelectedProvinces', lang: lang)),
             ),
           ],
           onChanged: (v) {
             if (v == null) return;
             setState(() {
-              _spatialLevel = v;
-              if (v == 'admin1') {
+              _spatialMode = v;
+              if (v != 'country') {
                 _aggregation = 'native';
                 _climateSource = 'open-meteo-era5';
                 _caseDataSource = 'builtin';
               }
             });
+            if (v == 'admin1_selected' && _loadedAdmin1Region != _region) {
+              _loadAdmin1Units();
+            }
           },
+        );
+      },
+    );
+  }
+
+  Widget _buildProvinceSelector() {
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: appLocale,
+      builder: (context, lang, _) {
+        if (_loadingAdmin1Units) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 8),
+                Text(I18n.t('loadingProvinces', lang: lang)),
+              ],
+            ),
+          );
+        }
+        if (_admin1LoadError != null) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    I18n.t('failedToLoadProvinces', lang: lang),
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _loadAdmin1Units,
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          );
+        }
+        final q = _provinceSearchQuery.trim().toLowerCase();
+        final filtered = q.isEmpty
+            ? _admin1Units
+            : _admin1Units
+                .where(
+                  (u) =>
+                      u.admin1Name.toLowerCase().contains(q) ||
+                      u.admin1Pcode.toLowerCase().contains(q),
+                )
+                .toList();
+        return Container(
+          key: const Key('province_selector_panel'),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                key: const Key('province_search_field'),
+                controller: _provinceSearchController,
+                decoration: InputDecoration(
+                  hintText: I18n.t('provinceSearchHint', lang: lang),
+                  prefixIcon: const Icon(Icons.search, size: 18),
+                  isDense: true,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (val) => setState(() => _provinceSearchQuery = val),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      I18n.t('provincesSelectedCount', lang: lang)
+                          .replaceAll('{selected}', '${_selectedAdmin1Codes.length}')
+                          .replaceAll('{total}', '${_admin1Units.length}'),
+                      key: const Key('province_selection_counter'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  TextButton(
+                    key: const Key('province_select_all_button'),
+                    onPressed: _admin1Units.isEmpty
+                        ? null
+                        : () => setState(() {
+                              _selectedAdmin1Codes
+                                  .addAll(_admin1Units.map((u) => u.admin1Pcode));
+                            }),
+                    child: Text(I18n.t('selectAll', lang: lang)),
+                  ),
+                  TextButton(
+                    key: const Key('province_clear_button'),
+                    onPressed: _selectedAdmin1Codes.isEmpty
+                        ? null
+                        : () => setState(() => _selectedAdmin1Codes.clear()),
+                    child: Text(I18n.t('clearSelection', lang: lang)),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 200,
+                child: ListView.builder(
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final unit = filtered[index];
+                    final checked = _selectedAdmin1Codes.contains(unit.admin1Pcode);
+                    return CheckboxListTile(
+                      key: Key('province_checkbox_${unit.admin1Pcode}'),
+                      dense: true,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: checked,
+                      title: Text('${unit.admin1Name} (${unit.admin1Pcode})'),
+                      onChanged: (val) {
+                        setState(() {
+                          if (val == true) {
+                            _selectedAdmin1Codes.add(unit.admin1Pcode);
+                          } else {
+                            _selectedAdmin1Codes.remove(unit.admin1Pcode);
+                          }
+                        });
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

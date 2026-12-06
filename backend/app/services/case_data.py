@@ -313,3 +313,30 @@ def load_dengue_admin1(
         .reset_index(drop=True)
     )
 
+
+def get_admin1_units(iso3: str) -> list[dict[str, str]]:
+    """Return sorted Admin1 units (`admin1_pcode`, `admin1_name`) available in
+    the bundled regional integration output for `iso3` (offline, no network).
+
+    Units that are merged into a parent unit via `CHANGED_UNITS[iso3]` (e.g.
+    Thailand's Bueng Kan `TH38` -> Nong Khai `TH43`) are excluded so the list
+    matches the exact set of provinces produced by `_run_admin1_integration`.
+    """
+    iso3_code = str(iso3 or "").strip().upper()
+    if len(iso3_code) != 3 or not iso3_code.isalpha():
+        raise ValueError(f"no regional admin1 units for {iso3!r}")
+
+    path = DATA_DIR / f"admin1_points_{iso3_code}.csv"
+    if not path.exists():
+        raise ValueError(f"no regional admin1 units for {iso3}")
+
+    df = pd.read_csv(path, usecols=["admin1_pcode", "admin1_name"])
+    merged_away = set(CHANGED_UNITS.get(iso3_code, {}).keys())
+    if merged_away:
+        df = df[~df["admin1_pcode"].isin(merged_away)]
+    df = df.drop_duplicates(subset=["admin1_pcode"]).sort_values("admin1_name")
+    return [
+        {"admin1_pcode": str(row.admin1_pcode), "admin1_name": str(row.admin1_name)}
+        for row in df.itertuples(index=False)
+    ]
+

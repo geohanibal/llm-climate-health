@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../models/admin1_unit.dart';
 import '../models/chat_models.dart';
 import '../models/discovered_source.dart';
 import '../models/integration_request_params.dart';
@@ -112,6 +113,19 @@ class ApiClient {
         .toList();
   }
 
+  /// Fetches the sorted list of Admin1 provinces available for [region].
+  Future<List<Admin1Unit>> fetchAdmin1Units(String region) async {
+    final uri = Uri.parse('$backendBaseUrl/api/admin1-units').replace(
+      queryParameters: {'region': region},
+    );
+    final response = await http.get(uri);
+    _throwIfNotOk(response);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes)) as List;
+    return decoded
+        .map((e) => Admin1Unit.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<IntegrationResult> runIntegration(IntegrationRequestParams params) async {
     if (params.caseDataSource == 'custom_upload' ||
         params.climateSource == 'custom_upload' ||
@@ -145,6 +159,8 @@ class ApiClient {
         'population_indicator_name': params.populationIndicatorName,
         'lag_periods': params.lagPeriods,
         'spatial_level': params.spatialLevel,
+        if (params.admin1Codes != null && params.admin1Codes!.isNotEmpty)
+          'admin1_codes': params.admin1Codes,
       }),
     );
     _throwIfNotOk(response);

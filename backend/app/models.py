@@ -35,6 +35,17 @@ class IntegrationRequest(BaseModel):
     case_lag_periods: list[int] = Field(default_factory=list)
     climate_moving_average: list[int] = Field(default_factory=list)
     spatial_level: Literal["country", "admin1"] = "country"
+    admin1_codes: list[str] | None = None
+
+    @field_validator("admin1_codes")
+    @classmethod
+    def validate_admin1_codes(cls, v: list[str] | None) -> list[str] | None:
+        if not v:
+            return None
+        cleaned = [str(code).strip() for code in v if str(code).strip()]
+        if not cleaned:
+            return None
+        return sorted(set(cleaned))
 
     @field_validator("lag_periods")
     @classmethod
@@ -65,6 +76,11 @@ class IntegrationRequest(BaseModel):
             if not isinstance(w, int) or isinstance(w, bool) or w < 2 or w > 6:
                 raise ValueError("climate_moving_average elements must be integers between 2 and 6.")
         return sorted(list(set(v)))
+
+
+class Admin1Unit(BaseModel):
+    admin1_pcode: str
+    admin1_name: str
 
 
 class PeriodRecord(BaseModel):
