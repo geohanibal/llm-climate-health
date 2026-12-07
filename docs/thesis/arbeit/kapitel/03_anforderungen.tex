@@ -99,7 +99,7 @@ Vergleichbarkeit zwischen Quellen beurteilen & Clarke S.~2 &
 Zusammenhänge explorativ prüfen & Lags: Suttirat S.~7; Lowe S.~e212 &
   FR-19: Kreuzkorrelationen Lag 0--3 (Pearson, Spearman) & umgesetzt \\
 Daten je subnationaler Region; Zusammenführung geänderter Einheiten (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat S.~5; Lowe S.~e211; Colón-González S.~7--8; Besprechung 2.11.2026 &
-  FR-28: Fall-, Klima- und Bevölkerungsdaten je subnationaler Region (Provinz) für Länder, in denen die Krankheit verbreitet ist & geplant \\
+  FR-28: Fall-, Klima- und Bevölkerungsdaten je subnationaler Region (Provinz) für Länder, in denen die Krankheit verbreitet ist & teilweise umgesetzt (Fälle, Klima; Bevölkerung offen) \\
 \bottomrule
 \end{longtable}
 
@@ -109,6 +109,27 @@ nichtlinearen Schwelleneffekte, wie sie Suttirat et al.\ fanden (etwa
 betonen, dass der Einfluss des Klimas \enquote{complex, non-linear, and often
 delayed} ist (S.~e211). Die Korrelationen dienen daher nur der explorativen
 Datenprüfung, nicht der Modellierung.
+
+\noindent Zu FR-28: Ein einziger Wert pro Land reicht für die Modellierung nicht
+aus. Größere Länder umfassen oft mehrere klimatisch unterschiedliche Regionen,
+sodass etwa in einer Region Trockenheit und in einer anderen starker Niederschlag
+herrschen kann und sich Dengue entsprechend unterschiedlich entwickelt. Alle drei
+Beispielstudien arbeiten daher mit subnationalen Einheiten: 77 Provinzen
+\parencite[S.~5]{suttirat2026}, 558 Mikroregionen \parencite[S.~e211]{lowe2021}
+und 63 Provinzen \parencite[S.~6]{colongonzalez2021}. Subnationale Einheiten sind
+jedoch nicht zeitlich stabil: Provinzen werden neu gebildet oder aufgelöst. So
+wurde die Provinz Bueng Kan aus Nong Khai ausgegliedert \todo{Jahr mit Quelle
+belegen}; Suttirat et al.\ führen ihre Fälle deshalb wieder mit Nong Khai zusammen
+(S.~5), und Colón-González et al.\ frieren die Verwaltungsgrenzen auf den Stand von
+2008 ein (S.~8). Das System übernimmt die Zusammenführung von Suttirat et al.; für
+den Zeitraum 2003--2022 ergeben sich damit genau die 18\,240 Provinz-Monate, die
+Suttirat et al.\ angeben (S.~4).
+
+Subnationale Fallzahlen liegen in OpenDengue nur für 40 von 102 Ländern vor
+\parencite[S.~1, 8]{clarke2024}. Neben Thailand als Hauptfallstudie wurden daher
+drei weitere Länder mit verfügbaren Daten gewählt, in denen Dengue verbreitet ist:
+Laos, Sri Lanka und El Salvador. Fehlt für eine Provinz ein Monat, bleibt dieser
+leer, und das System weist die Forschenden darauf hin (FR-26).
 
 \noindent Bei der Harmonisierung zeitlicher Auflösungen (FR-17, FR-20) sind zwei
 Arten von Größen zu unterscheiden. \emph{Bestandsgrößen} beschreiben einen Zustand
