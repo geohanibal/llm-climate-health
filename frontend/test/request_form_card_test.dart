@@ -558,4 +558,80 @@ void main() {
     expect(submitted!.spatialLevel, 'admin1');
     expect(submitted!.admin1Codes, ['TH10', 'TH50']);
   });
+
+  testWidgets('Done collapses the province list into chips; Edit reopens it; removing chips keeps the request in sync', (tester) async {
+    IntegrationRequestParams? submitted;
+    final options = _options(
+      diseases: const {
+        'dengue': DiseaseInfo(
+          key: 'dengue',
+          label: 'Dengue',
+          nativeResolution: 'month',
+          regions: ['Thailand'],
+          regionCoverage: {},
+        ),
+      },
+      regions: const {
+        'Thailand': RegionInfo(label: 'Thailand', lat: 15.87, lon: 100.99),
+      },
+    );
+    Future<List<Admin1Unit>> mockFetch(String region) async => const [
+          Admin1Unit(admin1Pcode: 'TH10', admin1Name: 'Bangkok'),
+          Admin1Unit(admin1Pcode: 'TH50', admin1Name: 'Chiang Mai'),
+          Admin1Unit(admin1Pcode: 'TH83', admin1Name: 'Phuket'),
+        ];
+
+    final key = GlobalKey<RequestFormCardState>();
+    await tester.pumpWidget(
+      _wrap(options, formKey: key, onSubmit: (p) => submitted = p, fetchAdmin1Units: mockFetch),
+    );
+    await tester.pumpAndSettle();
+    key.currentState!.applyPrefill(const ParsedRequest(region: 'Thailand', notes: 'test'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('spatial_level_selector')));
+    await tester.tap(find.byKey(const Key('spatial_level_selector')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(I18n.t('spatialLevelSelectedProvinces')).last);
+    await tester.pumpAndSettle();
+
+    // Done is disabled while nothing is selected.
+    final done0 = tester.widget<FilledButton>(find.byKey(const Key('province_done_button')));
+    expect(done0.onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('province_checkbox_TH10')));
+    await tester.tap(find.byKey(const Key('province_checkbox_TH50')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('province_done_button')));
+    await tester.tap(find.byKey(const Key('province_done_button')));
+    await tester.pumpAndSettle();
+
+    // Collapsed: list gone, one chip per selected province.
+    expect(find.byKey(const Key('province_selector_panel')), findsNothing);
+    expect(find.byKey(const Key('province_summary')), findsOneWidget);
+    expect(find.byKey(const Key('province_chip_TH10')), findsOneWidget);
+    expect(find.byKey(const Key('province_chip_TH50')), findsOneWidget);
+
+    // Removing a chip removes the province from the request.
+    await tester.ensureVisible(find.byKey(const Key('province_chip_TH50')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+      of: find.byKey(const Key('province_chip_TH50')),
+      matching: find.byIcon(Icons.close),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('province_chip_TH50')), findsNothing);
+
+    await tester.ensureVisible(find.text('Run integration'));
+    await tester.tap(find.text('Run integration'));
+    await tester.pumpAndSettle();
+    expect(submitted!.admin1Codes, ['TH10']);
+
+    // Edit reopens the list with the remaining selection kept.
+    await tester.ensureVisible(find.byKey(const Key('province_edit_button')));
+    await tester.tap(find.byKey(const Key('province_edit_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('province_selector_panel')), findsOneWidget);
+    expect(find.text('1 of 3 selected'), findsOneWidget);
+  });
 }

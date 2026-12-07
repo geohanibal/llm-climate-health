@@ -61,6 +61,9 @@ class RequestFormCardState extends State<RequestFormCard> {
   String? _admin1LoadError;
   String? _loadedAdmin1Region;
   final Set<String> _selectedAdmin1Codes = {};
+  /// The province list is open while choosing; "Done" collapses it to a
+  /// compact summary (chips) and "Edit" opens it again.
+  bool _provincePanelExpanded = true;
   final TextEditingController _provinceSearchController = TextEditingController();
   String _provinceSearchQuery = '';
   final Set<String> _variables = {'temperature', 'precipitation'};
@@ -193,6 +196,7 @@ class RequestFormCardState extends State<RequestFormCard> {
 
   void _resetAdmin1Selection() {
     _selectedAdmin1Codes.clear();
+    _provincePanelExpanded = true;
     _admin1Units = [];
     _loadedAdmin1Region = null;
     _admin1LoadError = null;
@@ -742,6 +746,9 @@ class RequestFormCardState extends State<RequestFormCard> {
             ),
           );
         }
+        if (!_provincePanelExpanded && _selectedAdmin1Codes.isNotEmpty) {
+          return _buildProvinceSummary(lang);
+        }
         final q = _provinceSearchQuery.trim().toLowerCase();
         final filtered = q.isEmpty
             ? _admin1Units
@@ -830,10 +837,66 @@ class RequestFormCardState extends State<RequestFormCard> {
                   },
                 ),
               ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonal(
+                  key: const Key('province_done_button'),
+                  onPressed: _selectedAdmin1Codes.isEmpty
+                      ? null
+                      : () => setState(() => _provincePanelExpanded = false),
+                  child: Text(I18n.t('provincesDone', lang: lang)),
+                ),
+              ),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// Collapsed view after "Done": one removable chip per selected province
+  /// and an "Edit" button that reopens the list.
+  Widget _buildProvinceSummary(AppLanguage lang) {
+    final nameByCode = {for (final u in _admin1Units) u.admin1Pcode: u.admin1Name};
+    final codes = _selectedAdmin1Codes.toList()
+      ..sort((a, b) => (nameByCode[a] ?? a).compareTo(nameByCode[b] ?? b));
+    return Container(
+      key: const Key('province_summary'),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final code in codes)
+                  InputChip(
+                    key: Key('province_chip_$code'),
+                    label: Text(nameByCode[code] ?? code),
+                    deleteIcon: const Icon(Icons.close, size: 16),
+                    onDeleted: () => setState(() {
+                      _selectedAdmin1Codes.remove(code);
+                      // Nothing left to summarise: reopen the list.
+                      if (_selectedAdmin1Codes.isEmpty) _provincePanelExpanded = true;
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          TextButton.icon(
+            key: const Key('province_edit_button'),
+            onPressed: () => setState(() => _provincePanelExpanded = true),
+            icon: const Icon(Icons.edit, size: 16),
+            label: Text(I18n.t('provincesEdit', lang: lang)),
+          ),
+        ],
+      ),
     );
   }
 
