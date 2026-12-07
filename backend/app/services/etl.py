@@ -9,7 +9,14 @@ from datetime import date
 
 import pandas as pd
 
-from app.config import CLIMATE_SOURCES, DISEASES, POPULATION_SOURCES, REGIONS, DiseaseMeta
+from app.config import (
+    CLIMATE_SOURCES,
+    DISEASES,
+    POPULATION_SOURCES,
+    REGIONAL_POPULATION_SOURCES,
+    REGIONS,
+    DiseaseMeta,
+)
 from app.models import PeriodRecord
 from app.services.case_data import (
     CHANGED_UNITS,
@@ -27,7 +34,7 @@ from app.services.lags import (
     add_moving_average_climate_features,
     calculate_buffer_start_date,
 )
-from app.services.population import get_population_data
+from app.services.population import get_population_admin1_monthly, get_population_data
 from app.services.statistics import MIN_PAIRS_FOR_SIGNIFICANCE, compute_statistics, format_p_value
 from app.services.tmd import fetch_tmd_climate
 from app.services.who_gho import fetch_who_gho_case_data
@@ -132,8 +139,9 @@ def _run_admin1_integration(
 ):
     """Run province-level (Admin1) monthly integration from bundled CSVs without
     network calls. Lags and moving averages are computed strictly per province
-    (no leakage across province boundaries). Population/incidence remain null
-    and correlations are omitted (country-level only)."""
+    (no leakage across province boundaries). Province population (and thus
+    incidence) is bundled for Thailand only; elsewhere it stays null.
+    Correlations are omitted (country-level only)."""
     disease = DISEASES[disease_key]
     iso3 = REGIONS[region]["iso3"]
     resolution = "month"
@@ -164,8 +172,10 @@ def _run_admin1_integration(
     # that no lag/moving-average columns appear for variables nobody asked for.
     selected_fields = [OPEN_METEO_FIELDS[v] for v in variables if v in OPEN_METEO_FIELDS]
     climate_df = climate_df[["admin1_pcode", "admin1_name", "month", *selected_fields]].copy()
-    case_df["period"] = case_df["month"].dt.strftime("%Y-%m")
-    climate_df["period"] = climate_df["month"].dt.strftime("%Y-%m")
+    # pd.to_datetime: an empty selection (e.g. no case rows in the requested
+    # years) has an object-dtype column, on which .dt would raise.
+    case_df["period"] = pd.to_datetime(case_df["month"]).dt.strftime("%Y-%m")
+    climate_df["period"] = pd.to_datetime(climate_df["month"]).dt.strftime("%Y-%m")
 
     # Rename climate columns to match country-level schema before outer join
     merged = pd.merge(
@@ -180,6 +190,19 @@ def _run_admin1_integration(
     merged = merged.drop(columns=["case_admin1_name", "climate_admin1_name", "month"], errors="ignore")
     merged = merged.sort_values(["admin1_pcode", "period"]).reset_index(drop=True)
 
+    # Province population (Thailand only): annual DOPA registration counts,
+    # interpolated per province to months; joined on province and month.
+    pop_df = None
+    if not merged.empty:
+        pop_df = get_population_admin1_monthly(
+            iso3, sorted(merged["admin1_pcode"].unique()), start, end
+        )
+    if pop_df is not None:
+        merged = merged.merge(pop_df, on=["admin1_pcode", "period"], how="left")
+    else:
+        merged["population"] = None
+    population_provided = pop_df is not None
+
     n_provinces = int(merged["admin1_pcode"].nunique()) if not merged.empty else 0
     merge_note = ""
     if iso3 in CHANGED_UNITS:
@@ -191,9 +214,25 @@ def _run_admin1_integration(
         f"Loaded bundled monthly Admin1 dengue cases and Open-Meteo ERA5 climate "
         f"for {n_provinces} provinces in {region} ({iso3}).{merge_note} "
         f"Climate values come from one interior representative point per province "
-        f"(not an area-weighted raster average). No province-level population data "
-        f"are bundled in this version, so population and incidence_rate_per_100k remain null."
+        f"(not an area-weighted raster average)."
     )
+    if population_provided:
+        pop_meta = REGIONAL_POPULATION_SOURCES[iso3]
+        steps.append(
+            f"Linked province population: {pop_meta['label']}. Annual values were "
+            f"linearly interpolated per province to months, each year anchored at "
+            f"31 December (the registration reference date); years missing in the "
+            f"source (2004, 2010, 2016) are bridged by this interpolation, and months "
+            f"outside the covered years keep the nearest year's value. Bueng Kan (TH38) "
+            f"is merged into Nong Khai (TH43) as for the case counts. Calculated "
+            f"incidence per 100,000 population per province and month."
+        )
+    else:
+        steps.append(
+            f"No province-level population data are bundled for {region} in this "
+            f"version (only Thailand), so population and incidence_rate_per_100k "
+            f"remain null."
+        )
     if admin1_codes:
         unit_name_by_code = {u["admin1_pcode"]: u["admin1_name"] for u in all_units}
         selected_names = [unit_name_by_code.get(c, c) for c in admin1_codes]
@@ -233,6 +272,13 @@ def _run_admin1_integration(
 
     records: list[PeriodRecord] = []
     for _, row in merged.iterrows():
+        case_val = clean(row.get("value"))
+        pop_val = clean(row.get("population"))
+        incidence_val = None
+        if case_val is not None and pop_val is not None and pop_val > 0:
+            # Same formula and rounding as the country-level path.
+            incidence_val = round((case_val / pop_val) * 100000.0, 3)
+
         extra_lag_values = {}
         for lag in lags:
             for v_name in ("temperature", "precipitation", "temperature_min", "temperature_max"):
@@ -254,9 +300,9 @@ def _run_admin1_integration(
                 period=str(row["period"]),
                 admin1_pcode=str(row["admin1_pcode"]),
                 admin1_name=str(row["admin1_name"]),
-                case_count=clean(row.get("value")),
-                population=None,
-                incidence_rate_per_100k=None,
+                case_count=case_val,
+                population=pop_val,
+                incidence_rate_per_100k=incidence_val,
                 temperature_mean_c=clean(row.get("temperature_2m_mean")) if "temperature" in variables else None,
                 temperature_min_c=clean(row.get("temperature_2m_min")) if "temperature_min" in variables else None,
                 temperature_max_c=clean(row.get("temperature_2m_max")) if "temperature_max" in variables else None,
@@ -277,10 +323,11 @@ def _run_admin1_integration(
         variables=variables,
         case_data_source="builtin",
         climate_source="open-meteo-era5",
-        population_source="worldbank",
+        population_source="dopa-registration" if population_provided else "none",
         start_date=start,
         end_date=end,
         resolution=resolution,
+        population_provided=population_provided,
     )
     steps.append(coverage_step)
 

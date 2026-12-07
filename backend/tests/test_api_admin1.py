@@ -55,8 +55,12 @@ def test_integrate_admin1_thailand_2010(client):
     assert th10_jan["precipitation_sum_mm"] == float(
         clim_ref[clim_ref["admin1_pcode"] == "TH10"].iloc[0]["precipitation_sum"]
     )
-    assert th10_jan["population"] is None
-    assert th10_jan["incidence_rate_per_100k"] is None
+    # Province population (Task L-THA): present, incidence uses the country formula
+    assert th10_jan["population"] is not None and th10_jan["population"] > 0
+    assert th10_jan["incidence_rate_per_100k"] == round(
+        th10_jan["case_count"] / th10_jan["population"] * 100000.0, 3
+    )
+    assert any(s.startswith("Province population:") for s in body["sources"])
 
     # Licences / sources present
     assert any("CC BY 4.0" in lic for lic in body["licenses"])
@@ -237,3 +241,123 @@ def test_integrate_admin1_codes_validation(client):
     r_empty = client.post("/api/integrate", json={**base, "admin1_codes": []})
     assert r_empty.status_code == 200
     assert len(r_empty.json()["data"]) == 76 * 12
+
+
+# --- Task L-THA: province population (Thailand only) -----------------------
+
+ADMIN1_BASE = {
+    "disease": "dengue",
+    "variables": ["temperature"],
+    "aggregation": "native",
+    "climate_source": "open-meteo-era5",
+    "case_data_source": "builtin",
+    "spatial_level": "admin1",
+}
+
+
+def _annual_population(pcode: str, year: int) -> float:
+    import pandas as pd
+
+    from app.config import DATA_DIR
+
+    df = pd.read_csv(DATA_DIR / "population_annual_admin1_THA.csv")
+    row = df[(df["admin1_pcode"] == pcode) & (df["year"] == year)]
+    assert len(row) == 1
+    return float(row.iloc[0]["population"])
+
+
+def test_admin1_thailand_population_anchored_at_31_december(client):
+    resp = client.post(
+        "/api/integrate",
+        json={
+            **ADMIN1_BASE,
+            "region": "Thailand",
+            "start_date": "2012-01-01",
+            "end_date": "2013-01-31",
+            "admin1_codes": ["TH10", "TH43"],
+        },
+    )
+    assert resp.status_code == 200
+    rows = {(r["admin1_pcode"], r["period"]): r for r in resp.json()["data"]}
+    assert len(rows) == 26
+    months = [f"2012-{m:02d}" for m in range(1, 13)] + ["2013-01"]
+    for pcode in ("TH10", "TH43"):
+        # Registration counts refer to 31 December 2012; a month is represented
+        # by its first day, so 2013-01 (one day later) carries that value.
+        assert rows[(pcode, "2013-01")]["population"] == pytest.approx(
+            _annual_population(pcode, 2012), rel=1e-3
+        )
+        for period in months:
+            r = rows[(pcode, period)]
+            assert r["population"] is not None
+            if r["case_count"] is not None:
+                assert r["incidence_rate_per_100k"] == round(
+                    r["case_count"] / r["population"] * 100000.0, 3
+                )
+
+
+def test_admin1_thailand_missing_source_year_is_bridged_by_interpolation(client):
+    """2010 is missing in the source (edition SYB-2011 not online): December 2010
+    lies strictly between the 2009 and 2011 values, never a hand-filled number."""
+    resp = client.post(
+        "/api/integrate",
+        json={
+            **ADMIN1_BASE,
+            "region": "Thailand",
+            "start_date": "2010-12-01",
+            "end_date": "2010-12-31",
+            "admin1_codes": ["TH10"],
+        },
+    )
+    assert resp.status_code == 200
+    (row,) = resp.json()["data"]
+    lo, hi = sorted([_annual_population("TH10", 2009), _annual_population("TH10", 2011)])
+    assert lo < row["population"] < hi
+
+
+def test_admin1_without_population_reports_not_provided_instead_of_gap(client):
+    resp = client.post(
+        "/api/integrate",
+        json={
+            **ADMIN1_BASE,
+            "region": "Sri Lanka",
+            "start_date": "2003-01-01",
+            "end_date": "2003-12-31",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert all(r["population"] is None and r["incidence_rate_per_100k"] is None for r in body["data"])
+    reasons = {c["column"]: c["reason"] for c in body["data_coverage"]}
+    assert reasons["population"] == "not_provided_by_source"
+    assert reasons["incidence_rate_per_100k"] == "not_provided_by_source"
+    completeness = next(s for s in body["steps"] if s.startswith("Checked data completeness"))
+    assert "population" not in completeness and "incidence" not in completeness
+    assert not any(s.startswith("Province population:") for s in body["sources"])
+
+
+def test_admin1_period_outside_bundled_data_returns_empty_instead_of_error(client):
+    """Regression: Sri Lanka's Admin1 files end in 2004. A request for 2010 made
+    the loaders return empty tables whose month column is not datetime, and
+    `.dt` raised (HTTP 500). Now the response is empty and says so."""
+    resp = client.post(
+        "/api/integrate",
+        json={**ADMIN1_BASE, "region": "Sri Lanka", "start_date": "2010-01-01", "end_date": "2010-03-31"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["data"] == []
+    assert "Checked data completeness: no records produced." in body["steps"]
+
+
+@pytest.mark.parametrize("region,year", [("Laos", "2004"), ("El Salvador", "2005")])
+def test_admin1_accepts_countries_without_national_dengue_series(client, region, year):
+    """Regression: Laos and El Salvador have bundled Admin1 data but no national
+    built-in dengue series; the country-level check used to reject them (400)."""
+    resp = client.post(
+        "/api/integrate",
+        json={**ADMIN1_BASE, "region": region, "start_date": f"{year}-01-01", "end_date": f"{year}-03-31"},
+    )
+    assert resp.status_code == 200
+    rows = resp.json()["data"]
+    assert rows and any(r["case_count"] is not None for r in rows)

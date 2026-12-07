@@ -247,6 +247,23 @@ _OPENDENGUE_V13_SPATIAL_CITATION = (
 )
 _OPENDENGUE_V13_LICENSE = "OpenDengue V1.3: CC BY 4.0 (figshare 10.6084/m9.figshare.24259573)"
 
+# Province population (Admin1), bundled for Thailand only (Task L-THA).
+# Built by scripts/build_population_admin1_THA.py; see the .meta.json file for
+# the URL, page and national-total check of every year.
+REGIONAL_POPULATION_SOURCES: dict[str, dict[str, str]] = {
+    "THA": {
+        "data_file": "population_annual_admin1_THA.csv",
+        "label": "Registered population by province on 31 December (DOPA), NSO Statistical Yearbook Thailand",
+        "citation": (
+            "National Statistical Office of Thailand (NSO), Statistical Yearbook Thailand, editions "
+            "2004-2023, table \"Population from Registration Record by Region, Province and Sex\" "
+            "(data: Department of Provincial Administration (DOPA), Ministry of Interior); "
+            "data years 2003-2022 without 2004, 2010, 2016 (editions not found online)"
+        ),
+        "license": "Licence not stated on the NSO yearbook pages (checked 2026-12-07); official statistics, cited with source",
+    },
+}
+
 REGIONAL_CASE_DATA_SOURCES: dict[str, dict[str, str]] = {
     "THA": {
         "data_file": "dengue_monthly_admin1_THA.csv",

@@ -101,7 +101,8 @@ analyze` reports no errors in application code.
   edge cases, plus the subnational Admin1 monthly climate loader `load_climate_admin1`
   with alpha-3 path-injection checks and A20 gap preservation, and offline pacing /
   daily-budget / retry / atomic-cache / cost-ledger tests for `build_climate_admin1.py` in
-  `test_build_climate_admin1.py`, and end-to-end `/api/integrate` `spatial_level="admin1"` tests
+  `test_build_climate_admin1.py`, parser / Bueng Kan merge / national-total / data-file tests for
+  `build_population_admin1_THA.py` in `test_build_population_admin1_THA.py` (Task L-THA), and end-to-end `/api/integrate` `spatial_level="admin1"` tests
   in `test_api_admin1.py` (912 rows for THA 2010, no TH38, per-province lags with no cross-province
   leakage, 400 validation, A20 missing-month preservation, `GET /api/admin1-units`, and `admin1_codes`
   province filtering + `TH38` / unknown-code / country-mode validation), FR-28 / Tasks H–M2), population alignment (linear interpolation of annual values

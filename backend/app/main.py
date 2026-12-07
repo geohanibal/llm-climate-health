@@ -28,6 +28,7 @@ from app.config import (
     DISEASES_WITH_DATA,
     POPULATION_SOURCES,
     REGIONAL_CASE_DATA_SOURCES,
+    REGIONAL_POPULATION_SOURCES,
     REGIONS,
     SYSTEM_VERSION,
     TMD_API_UID,
@@ -316,7 +317,14 @@ def _validate_for_builtin_source(req: IntegrationRequest) -> None:
     elif req.admin1_codes:
         raise HTTPException(400, "admin1_codes can only be used when spatial_level='admin1'.")
     supported_regions = DISEASES_WITH_DATA.get(req.disease, set())
-    if req.case_data_source == "builtin" and req.region not in supported_regions:
+    # The national built-in series is irrelevant in admin1 mode, which has its
+    # own bundled files (checked above); Laos and El Salvador have Admin1
+    # data but no national dengue series and were wrongly rejected here.
+    if (
+        req.case_data_source == "builtin"
+        and req.spatial_level != "admin1"
+        and req.region not in supported_regions
+    ):
         raise HTTPException(
             400,
             f"No built-in case-surveillance data source is wired up for "
@@ -370,11 +378,14 @@ def _build_licenses(req: IntegrationRequest) -> list[str]:
     if req.spatial_level == "admin1":
         iso3 = REGIONS[req.region]["iso3"]
         reg_meta = REGIONAL_CASE_DATA_SOURCES[iso3]
-        return [
+        licenses = [
             f"Climate data: {CLIMATE_SOURCES['open-meteo-era5']['license']}",
             f"Case counts: {reg_meta['case_license']}",
             f"Administrative boundaries: {reg_meta['boundary_license']}",
         ]
+        if iso3 in REGIONAL_POPULATION_SOURCES:
+            licenses.append(f"Province population: {REGIONAL_POPULATION_SOURCES[iso3]['license']}")
+        return licenses
     if req.case_data_source == "builtin":
         case_license = DISEASES[req.disease].license
     else:
@@ -447,6 +458,8 @@ def _build_response(
             f"Case counts: {reg_meta['case_source_label']} — {reg_meta['case_citation']}",
             f"Administrative boundaries: {reg_meta['boundary_source_label']} — {reg_meta['boundary_citation']}",
         ]
+        if iso3 in REGIONAL_POPULATION_SOURCES:
+            sources.append(f"Province population: {REGIONAL_POPULATION_SOURCES[iso3]['citation']}")
     else:
         sources = [
             climate_citation,

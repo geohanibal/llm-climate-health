@@ -1,0 +1,439 @@
+{
+  "iso3": "THA",
+  "source": "Statistical Yearbook Thailand, National Statistical Office (NSO); original data by Department of Provincial Administration (DOPA), Ministry of Interior",
+  "license": "licence not stated on the source page (checked 2026-12-07)",
+  "reference_date": "31 December",
+  "years_covered": [
+    2003,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+  ],
+  "missing_years": {
+    "2004": {
+      "edition": "SYB-2005 (BE 2548)",
+      "reason": "edition not found online (checked 2026-12-07)"
+    },
+    "2010": {
+      "edition": "SYB-2011 (BE 2554)",
+      "reason": "edition not found online (checked 2026-12-07)"
+    },
+    "2016": {
+      "edition": "SYB-2017",
+      "reason": "edition not found online / no extractable text layer (checked 2026-12-07)"
+    }
+  },
+  "provinces": 76,
+  "rows": 1292,
+  "changed_units_merged": {
+    "TH38": "TH43"
+  },
+  "retrieved_date": "2026-12-07",
+  "script_version": "1.0.0",
+  "validation_per_year": [
+    {
+      "data_year": 2003,
+      "edition": "SYB-2547 (2004)",
+      "source_table": "Table 1.3",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2547/files/assets/basic-html/",
+      "pages_used": [
+        "page_27.html",
+        "page_28.html",
+        "page_29.html"
+      ],
+      "provinces_before_merge": 76,
+      "provinces_after_merge": 76,
+      "national_total": 63079765,
+      "province_sum_before_merge": 63079765,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2005,
+      "edition": "SYB-2549 (2006)",
+      "source_table": "Table 1.3",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2549/files/assets/basic-html/",
+      "pages_used": [
+        "page_25.html",
+        "page_26.html",
+        "page_27.html"
+      ],
+      "provinces_before_merge": 76,
+      "provinces_after_merge": 76,
+      "national_total": 62418054,
+      "province_sum_before_merge": 62418054,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2006,
+      "edition": "SYB-2550 (2007)",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2550/files/assets/basic-html/",
+      "pages_used": [
+        "page_67.html",
+        "page_68.html",
+        "page_69.html"
+      ],
+      "provinces_before_merge": 76,
+      "provinces_after_merge": 76,
+      "national_total": 62828706,
+      "province_sum_before_merge": 62828706,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2007,
+      "edition": "SYB-2551 (2008)",
+      "source_table": "Table 1.4",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2551/files/assets/basic-html/",
+      "pages_used": [
+        "page_43.html",
+        "page_44.html",
+        "page_45.html"
+      ],
+      "provinces_before_merge": 76,
+      "provinces_after_merge": 76,
+      "national_total": 63038247,
+      "province_sum_before_merge": 63038247,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2008,
+      "edition": "SYB-2552 (2009)",
+      "source_table": "Table 1.4",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2552/files/assets/basic-html/",
+      "pages_used": [
+        "page_41.html",
+        "page_42.html",
+        "page_43.html"
+      ],
+      "provinces_before_merge": 76,
+      "provinces_after_merge": 76,
+      "national_total": 63389730,
+      "province_sum_before_merge": 63389730,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2009,
+      "edition": "SYB-2553 (2010)",
+      "source_table": "Table 1.4",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2553/files/assets/basic-html/",
+      "pages_used": [
+        "page_59.html",
+        "page_60.html",
+        "page_61.html"
+      ],
+      "provinces_before_merge": 76,
+      "provinces_after_merge": 76,
+      "national_total": 63525062,
+      "province_sum_before_merge": 63525062,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2011,
+      "edition": "SYB-2012",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2012/",
+      "pages_used": [
+        "page_79.html",
+        "page_80.html",
+        "page_81.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 64076033,
+      "province_sum_before_merge": 64076033,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2012,
+      "edition": "SYB-2013",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2013/",
+      "pages_used": [
+        "page_79.html",
+        "page_80.html",
+        "page_81.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 64456695,
+      "province_sum_before_merge": 64456695,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2013,
+      "edition": "SYB-2014",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2014/",
+      "pages_used": [
+        "page_75.html",
+        "page_76.html",
+        "page_77.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 64785909,
+      "province_sum_before_merge": 64785909,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2014,
+      "edition": "SYB-2015",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2015/",
+      "pages_used": [
+        "page_71.html",
+        "page_72.html",
+        "page_73.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 65124716,
+      "province_sum_before_merge": 65124716,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2015,
+      "edition": "SYB-2016",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2016/",
+      "pages_used": [
+        "page_71.html",
+        "page_72.html",
+        "page_73.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 65729098,
+      "province_sum_before_merge": 65729098,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2017,
+      "edition": "SYB-2018",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2018/",
+      "pages_used": [
+        "page_75.html",
+        "page_76.html",
+        "page_77.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 66188503,
+      "province_sum_before_merge": 66188503,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2018,
+      "edition": "SYB-2019",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2019/",
+      "pages_used": [
+        "page_75.html",
+        "page_76.html",
+        "page_77.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 66413979,
+      "province_sum_before_merge": 66413979,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2019,
+      "edition": "SYB-2020",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2020/",
+      "pages_used": [
+        "page_77.html",
+        "page_78.html",
+        "page_79.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 66558935,
+      "province_sum_before_merge": 66558935,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2020,
+      "edition": "SYB-2021",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2021/",
+      "pages_used": [
+        "page_77.html",
+        "page_78.html",
+        "page_79.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 66186727,
+      "province_sum_before_merge": 66186727,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2021,
+      "edition": "SYB-2022",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2022/",
+      "pages_used": [
+        "page_77.html",
+        "page_78.html",
+        "page_79.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 66171439,
+      "province_sum_before_merge": 66171439,
+      "national_total_match": true
+    },
+    {
+      "data_year": 2022,
+      "edition": "SYB-2023",
+      "source_table": "Table 1.5",
+      "source_url": "https://www.nso.go.th/public/e-book/Statistical-Yearbook/SYB-2023/",
+      "pages_used": [
+        "page_77.html",
+        "page_78.html",
+        "page_79.html"
+      ],
+      "provinces_before_merge": 77,
+      "provinces_after_merge": 76,
+      "national_total": 66090475,
+      "province_sum_before_merge": 66090475,
+      "national_total_match": true
+    }
+  ],
+  "soft_warnings_gt_5pct": [
+    {
+      "admin1_pcode": "TH12",
+      "admin1_name": "Nonthaburi",
+      "from_year": 2003,
+      "to_year": 2005,
+      "prev_population": 924890,
+      "curr_population": 972280,
+      "pct_change": 5.12
+    },
+    {
+      "admin1_pcode": "TH13",
+      "admin1_name": "Pathum Thani",
+      "from_year": 2003,
+      "to_year": 2005,
+      "prev_population": 739404,
+      "curr_population": 815402,
+      "pct_change": 10.28
+    },
+    {
+      "admin1_pcode": "TH13",
+      "admin1_name": "Pathum Thani",
+      "from_year": 2005,
+      "to_year": 2006,
+      "prev_population": 815402,
+      "curr_population": 861338,
+      "pct_change": 5.63
+    },
+    {
+      "admin1_pcode": "TH13",
+      "admin1_name": "Pathum Thani",
+      "from_year": 2009,
+      "to_year": 2011,
+      "prev_population": 956376,
+      "curr_population": 1010898,
+      "pct_change": 5.7
+    },
+    {
+      "admin1_pcode": "TH57",
+      "admin1_name": "Chiang Rai",
+      "from_year": 2014,
+      "to_year": 2015,
+      "prev_population": 1207699,
+      "curr_population": 1277950,
+      "pct_change": 5.82
+    },
+    {
+      "admin1_pcode": "TH58",
+      "admin1_name": "Mae Hong Son",
+      "from_year": 2003,
+      "to_year": 2005,
+      "prev_population": 238241,
+      "curr_population": 253609,
+      "pct_change": 6.45
+    },
+    {
+      "admin1_pcode": "TH58",
+      "admin1_name": "Mae Hong Son",
+      "from_year": 2014,
+      "to_year": 2015,
+      "prev_population": 248178,
+      "curr_population": 273764,
+      "pct_change": 10.31
+    },
+    {
+      "admin1_pcode": "TH62",
+      "admin1_name": "Kamphaeng Phet",
+      "from_year": 2003,
+      "to_year": 2005,
+      "prev_population": 774225,
+      "curr_population": 728265,
+      "pct_change": -5.94
+    },
+    {
+      "admin1_pcode": "TH63",
+      "admin1_name": "Tak",
+      "from_year": 2014,
+      "to_year": 2015,
+      "prev_population": 539553,
+      "curr_population": 618382,
+      "pct_change": 14.61
+    },
+    {
+      "admin1_pcode": "TH66",
+      "admin1_name": "Phichit",
+      "from_year": 2003,
+      "to_year": 2005,
+      "prev_population": 597882,
+      "curr_population": 558794,
+      "pct_change": -6.54
+    },
+    {
+      "admin1_pcode": "TH83",
+      "admin1_name": "Phuket",
+      "from_year": 2009,
+      "to_year": 2011,
+      "prev_population": 335913,
+      "curr_population": 353847,
+      "pct_change": 5.34
+    },
+    {
+      "admin1_pcode": "TH85",
+      "admin1_name": "Ranong",
+      "from_year": 2003,
+      "to_year": 2005,
+      "prev_population": 163436,
+      "curr_population": 178122,
+      "pct_change": 8.99
+    },
+    {
+      "admin1_pcode": "TH85",
+      "admin1_name": "Ranong",
+      "from_year": 2014,
+      "to_year": 2015,
+      "prev_population": 177089,
+      "curr_population": 187536,
+      "pct_change": 5.9
+    }
+  ]
+}

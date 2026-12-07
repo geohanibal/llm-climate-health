@@ -294,6 +294,7 @@ def _interpolate_annual_population(
     annual: pd.DataFrame,
     targets: pd.DatetimeIndex,
     period_format: str,
+    anchor_month_day: str = "07-01",
 ) -> pd.DataFrame:
     """Linearly interpolates annual population estimates to monthly or daily
     target dates.
@@ -307,13 +308,17 @@ def _interpolate_annual_population(
     (Suttirat et al. 2026). Target dates outside the range of available years
     keep the nearest anchor's value: extending a trend beyond the data would
     invent population figures.
+
+    `anchor_month_day` ("MM-DD") moves the anchor for sources whose annual
+    figure refers to a fixed reference date instead of mid-year, e.g. Thai
+    registration counts (DOPA) on 31 December ("12-31").
     """
     if annual.empty or len(targets) == 0:
         return pd.DataFrame({"period": targets.strftime(period_format), "population": None})
 
     anchors = pd.Series(
         annual["population"].to_numpy(dtype=float),
-        index=pd.to_datetime(annual["year"].astype(int).astype(str) + "-07-01"),
+        index=pd.to_datetime(annual["year"].astype(int).astype(str) + "-" + anchor_month_day),
     ).sort_index()
     anchors = anchors[~anchors.index.duplicated(keep="last")]
 
@@ -322,6 +327,60 @@ def _interpolate_annual_population(
     values = interpolated.reindex(targets).round().astype("int64")
 
     return pd.DataFrame({"period": targets.strftime(period_format), "population": values.to_numpy()})
+
+
+# Province population: registered population on 31 December (DOPA), taken
+# from the NSO Statistical Yearbook Thailand by
+# scripts/build_population_admin1_THA.py. Only Thailand is bundled.
+ADMIN1_POPULATION_ANCHOR = "12-31"
+
+
+@lru_cache(maxsize=8)
+def _read_population_admin1_csv(path_str: str, mtime_ns: int) -> pd.DataFrame:
+    # mtime_ns is part of the cache key so a rebuilt file is re-read.
+    return pd.read_csv(path_str, dtype={"admin1_pcode": str})
+
+
+def has_population_admin1(iso3: str) -> bool:
+    """True if annual province population is bundled for `iso3`."""
+    code = str(iso3 or "").strip().upper()
+    if len(code) != 3 or not code.isalpha():
+        return False
+    return (DATA_DIR / f"population_annual_admin1_{code}.csv").exists()
+
+
+def get_population_admin1_monthly(
+    iso3: str,
+    pcodes: list[str],
+    start: date,
+    end: date,
+) -> pd.DataFrame | None:
+    """Monthly population per province for `pcodes` within `[start, end]`.
+
+    Returns columns `admin1_pcode`, `period` ("YYYY-MM"), `population`, or
+    None if no province population is bundled for `iso3`. Annual values are
+    linearly interpolated per province, anchored at 31 December (the DOPA
+    reference date); years missing in the source (e.g. 2004, 2010, 2016 for
+    Thailand) are bridged by the interpolation, never filled by hand.
+    """
+    if not has_population_admin1(iso3):
+        return None
+    code = iso3.strip().upper()
+    path = DATA_DIR / f"population_annual_admin1_{code}.csv"
+    annual = _read_population_admin1_csv(str(path), path.stat().st_mtime_ns)
+
+    targets = pd.date_range(pd.Timestamp(start).replace(day=1), pd.Timestamp(end).replace(day=1), freq="MS")
+    frames = []
+    for pcode in pcodes:
+        series = annual.loc[annual["admin1_pcode"] == pcode, ["year", "population"]]
+        if series.empty:
+            continue
+        monthly = _interpolate_annual_population(series, targets, "%Y-%m", ADMIN1_POPULATION_ANCHOR)
+        monthly.insert(0, "admin1_pcode", pcode)
+        frames.append(monthly)
+    if not frames:
+        return pd.DataFrame(columns=["admin1_pcode", "period", "population"])
+    return pd.concat(frames, ignore_index=True)
 
 
 def get_population_data(

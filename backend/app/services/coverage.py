@@ -40,6 +40,7 @@ def analyze_data_coverage(
     start_date: date,
     end_date: date,
     resolution: str = "month",
+    population_provided: bool = True,
 ) -> tuple[list[DataCoverage], str]:
     """Analyzes data completeness for each relevant column in the integrated
     table. Excludes lag-buffer periods by clamping strictly to the requested
@@ -125,6 +126,11 @@ def analyze_data_coverage(
 
         # Check for sources that fundamentally do not provide the variable (TMD has no temperature)
         if climate_source == "tmd" and category in ("climate_temp", "climate_temp_min", "climate_temp_max"):
+            if periods_with_val == 0:
+                reason = "not_provided_by_source"
+        elif not population_provided and category in ("population", "incidence"):
+            # e.g. province population outside Thailand: not part of this
+            # version, so it is not a gap in the data and needs no search.
             if periods_with_val == 0:
                 reason = "not_provided_by_source"
         elif missing_count > 0:

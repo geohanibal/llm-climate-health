@@ -1,0 +1,88 @@
+yearbook_name,admin1_pcode,note
+Whole Kingdom,__REGION__,National summary row (excluded from province list)
+Bangkok and Vicinities,__REGION__,Regional summary row
+Central Region,__REGION__,Regional summary row
+Sub-central Region,__REGION__,Regional summary row (older editions)
+Eastern Region,__REGION__,Regional summary row
+Western Region,__REGION__,Regional summary row
+Northern Region,__REGION__,Regional summary row
+Northeastern Region,__REGION__,Regional summary row
+Southern Region,__REGION__,Regional summary row
+Bangkok,TH10,Exact HDX match
+Samut Prakan,TH11,Exact HDX match
+Nonthaburi,TH12,Exact HDX match
+Pathum Thani,TH13,Exact HDX match
+Phra Nakhon Si Ayutthaya,TH14,Exact HDX match
+Ang Thong,TH15,Exact HDX match
+Lop Buri,TH16,Exact HDX match
+Sing Buri,TH17,Exact HDX match
+Chai Nat,TH18,Exact HDX match
+Saraburi,TH19,Exact HDX match
+Chon Buri,TH20,Exact HDX match
+Rayong,TH21,Exact HDX match
+Chanthaburi,TH22,Exact HDX match
+Trat,TH23,Exact HDX match
+Chachoengsao,TH24,Exact HDX match
+Prachin Buri,TH25,Exact HDX match
+Nakhon Nayok,TH26,Exact HDX match
+Sa Kaeo,TH27,Exact HDX match
+Nakhon Ratchasima,TH30,Exact HDX match
+Buri Ram,TH31,Exact HDX match
+Surin,TH32,Exact HDX match
+Si Sa Ket,TH33,Exact HDX match
+Ubon Ratchathani,TH34,Exact HDX match
+Yasothon,TH35,Exact HDX match
+Chaiyaphum,TH36,Exact HDX match
+Amnat Charoen,TH37,Exact HDX match
+Bueng Kan,TH38,Exact HDX match (merged into TH43)
+Nong Bua Lam Phu,TH39,Exact HDX match
+Khon Kaen,TH40,Exact HDX match
+Udon Thani,TH41,Exact HDX match
+Loei,TH42,Exact HDX match
+Nong Khai,TH43,Exact HDX match
+Maha Sarakham,TH44,Exact HDX match
+Roi Et,TH45,Exact HDX match
+Kalasin,TH46,Exact HDX match
+Sakon Nakhon,TH47,Exact HDX match
+Nakhon Phanom,TH48,Exact HDX match
+Mukdahan,TH49,Exact HDX match
+Chiang Mai,TH50,Exact HDX match
+Lamphun,TH51,Exact HDX match
+Lampang,TH52,Exact HDX match
+Uttaradit,TH53,Exact HDX match
+Phrae,TH54,Exact HDX match
+Nan,TH55,Exact HDX match
+Phayao,TH56,Exact HDX match
+Chiang Rai,TH57,Exact HDX match
+Mae Hong Son,TH58,Exact HDX match
+Nakhon Sawan,TH60,Exact HDX match
+Uthai Thani,TH61,Exact HDX match
+Kamphaeng Phet,TH62,Exact HDX match
+Tak,TH63,Exact HDX match
+Sukhothai,TH64,Exact HDX match
+Phitsanulok,TH65,Exact HDX match
+Phichit,TH66,Exact HDX match
+Phetchabun,TH67,Exact HDX match
+Ratchaburi,TH70,Exact HDX match
+Kanchanaburi,TH71,Exact HDX match
+Suphan Buri,TH72,Exact HDX match
+Nakhon Pathom,TH73,Exact HDX match
+Samut Sakhon,TH74,Exact HDX match
+Samut Songkhram,TH75,Exact HDX match
+Phetchaburi,TH76,Exact HDX match
+Prachuap Khiri Khan,TH77,Exact HDX match
+Nakhon Si Thammarat,TH80,Exact HDX match
+Krabi,TH81,Exact HDX match
+Phangnga,TH82,Exact HDX match
+Phuket,TH83,Exact HDX match
+Surat Thani,TH84,Exact HDX match
+Ranong,TH85,Exact HDX match
+Chumphon,TH86,Exact HDX match
+Songkhla,TH90,Exact HDX match
+Satun,TH91,Exact HDX match
+Trang,TH92,Exact HDX match
+Phatthalung,TH93,Exact HDX match
+Pattani,TH94,Exact HDX match
+Yala,TH95,Exact HDX match
+Narathiwat,TH96,Exact HDX match
+Phang-nga,TH82,"Yearbook spelling (hyphenated) of Phangnga (HDX)"
