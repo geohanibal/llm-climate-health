@@ -126,6 +126,15 @@ def resolve_case_data(
     return df
 
 
+def _admin1_case_range(iso3: str) -> tuple[str, str] | None:
+    """(first, last) month of the bundled Admin1 case file for `iso3`."""
+    full = load_dengue_admin1(iso3, date(1900, 1, 1), date(2100, 12, 31))
+    if full.empty:
+        return None
+    months = pd.to_datetime(full["month"])
+    return months.min().strftime("%Y-%m"), months.max().strftime("%Y-%m")
+
+
 def _run_admin1_integration(
     disease_key: str,
     region: str,
@@ -190,6 +199,22 @@ def _run_admin1_integration(
     merged = merged.drop(columns=["case_admin1_name", "climate_admin1_name", "month"], errors="ignore")
     merged = merged.sort_values(["admin1_pcode", "period"]).reset_index(drop=True)
 
+    # Full grid (every selected province x every requested month), as at
+    # country level: months without any bundled data appear as empty rows,
+    # so the completeness check reports them as gaps instead of silently
+    # omitting them (FR-26). Values are never filled (A20).
+    unit_name_by_code = {u["admin1_pcode"]: u["admin1_name"] for u in all_units}
+    grid_codes = list(admin1_codes) if admin1_codes else list(unit_name_by_code)
+    grid_periods = pd.period_range(
+        start=start.strftime("%Y-%m"), end=end.strftime("%Y-%m"), freq="M"
+    ).strftime("%Y-%m")
+    grid = pd.MultiIndex.from_product(
+        [grid_codes, grid_periods], names=["admin1_pcode", "period"]
+    ).to_frame(index=False)
+    merged = grid.merge(merged, on=["admin1_pcode", "period"], how="left")
+    merged["admin1_name"] = merged["admin1_name"].fillna(merged["admin1_pcode"].map(unit_name_by_code))
+    merged = merged.sort_values(["admin1_pcode", "period"]).reset_index(drop=True)
+
     # Province population (Thailand only): annual DOPA registration counts,
     # interpolated per province to months; joined on province and month.
     pop_df = None
@@ -234,7 +259,6 @@ def _run_admin1_integration(
             f"remain null."
         )
     if admin1_codes:
-        unit_name_by_code = {u["admin1_pcode"]: u["admin1_name"] for u in all_units}
         selected_names = [unit_name_by_code.get(c, c) for c in admin1_codes]
         if len(admin1_codes) <= 10:
             steps.append(
@@ -328,6 +352,7 @@ def _run_admin1_integration(
         end_date=end,
         resolution=resolution,
         population_provided=population_provided,
+        case_available_range=_admin1_case_range(iso3),
     )
     steps.append(coverage_step)
 

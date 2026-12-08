@@ -41,6 +41,7 @@ def analyze_data_coverage(
     end_date: date,
     resolution: str = "month",
     population_provided: bool = True,
+    case_available_range: tuple[str, str] | None = None,
 ) -> tuple[list[DataCoverage], str]:
     """Analyzes data completeness for each relevant column in the integrated
     table. Excludes lag-buffer periods by clamping strictly to the requested
@@ -77,7 +78,9 @@ def analyze_data_coverage(
         columns_to_eval.append(("precipitation_sum_mm", "precipitation_sum_mm", "climate_precip"))
 
     # Known source coverage for built-in case source
-    builtin_case_cov = DISEASE_REGION_COVERAGE.get(disease_key, {}).get(region)
+    # Admin1 mode passes the range of its own bundled province file; the
+    # national file's range would be wrong there.
+    builtin_case_cov = case_available_range or DISEASE_REGION_COVERAGE.get(disease_key, {}).get(region)
     available_case_range = (
         {"start": builtin_case_cov[0], "end": builtin_case_cov[1]}
         if builtin_case_cov
@@ -86,6 +89,11 @@ def analyze_data_coverage(
 
     coverage_list: list[DataCoverage] = []
     gaps_for_step: list[str] = []
+    # Admin1 results hold one series per province (sorted by province, then
+    # period): a gap must never run from one province into the next, and the
+    # unit counted is a province-month, not a period.
+    is_admin1 = any(getattr(r, "admin1_pcode", None) for r in eval_records)
+    unit_label = "province-months" if is_admin1 else "periods"
 
     for col_name, attr_name, category in columns_to_eval:
         missing_count = 0
@@ -95,14 +103,24 @@ def analyze_data_coverage(
         first_avail: str | None = None
         last_avail: str | None = None
 
+        prev_unit: str | None = None
         for r in eval_records:
+            unit = getattr(r, "admin1_pcode", None)
+            if unit != prev_unit:
+                # New province: close a gap still open in the previous one.
+                if range_start is not None and prev_period is not None:
+                    missing_ranges.append(MissingRange(start=range_start, end=prev_period))
+                range_start = None
+                prev_unit = unit
+
             val = getattr(r, attr_name, None)
             is_present = val is not None and not pd.isna(val)
 
             if is_present:
-                if first_avail is None:
+                if first_avail is None or r.period < first_avail:
                     first_avail = r.period
-                last_avail = r.period
+                if last_avail is None or r.period > last_avail:
+                    last_avail = r.period
 
                 if range_start is not None and prev_period is not None:
                     missing_ranges.append(MissingRange(start=range_start, end=prev_period))
@@ -116,6 +134,10 @@ def analyze_data_coverage(
 
         if range_start is not None and prev_period is not None:
             missing_ranges.append(MissingRange(start=range_start, end=prev_period))
+
+        # Several provinces often miss the same months: list each range once.
+        unique_ranges = sorted({(m.start, m.end) for m in missing_ranges})
+        missing_ranges = [MissingRange(start=a, end=b) for a, b in unique_ranges]
 
         periods_with_val = total_periods - missing_count
         missing_pct = round((missing_count / total_periods) * 100.0, 1) if total_periods > 0 else 0.0
@@ -175,11 +197,11 @@ def analyze_data_coverage(
                     for r in missing_ranges
                 ]
                 gaps_for_step.append(
-                    f"{col_name} missing for {missing_count} of {total_periods} periods ({', '.join(rng_strs)})"
+                    f"{col_name} missing for {missing_count} of {total_periods} {unit_label} ({', '.join(rng_strs)})"
                 )
             else:
                 gaps_for_step.append(
-                    f"{col_name} missing for {missing_count} of {total_periods} periods"
+                    f"{col_name} missing for {missing_count} of {total_periods} {unit_label}"
                 )
 
     if gaps_for_step:

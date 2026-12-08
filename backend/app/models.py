@@ -6,7 +6,7 @@ Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis)
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 ClimateVariable = Literal["temperature", "precipitation", "temperature_min", "temperature_max"]
@@ -24,7 +24,12 @@ class IntegrationRequest(BaseModel):
     aggregation: Literal["native", "daily", "yearly", "decadal"] = "native"
     climate_source: Literal["open-meteo-era5", "nasa-power", "tmd", "custom_upload"] = "open-meteo-era5"
     case_data_source: Literal["builtin", "custom_url", "custom_upload", "who_gho"] = "builtin"
-    population_source: Literal["worldbank", "un_wpp", "worldbank_indicator", "custom_url", "custom_upload"] = "worldbank"
+    # "admin1_bundled": set automatically in admin1 mode, where the national
+    # sources do not apply (bundled province population for Thailand, none
+    # elsewhere); not selectable at country level.
+    population_source: Literal[
+        "worldbank", "un_wpp", "worldbank_indicator", "custom_url", "custom_upload", "admin1_bundled"
+    ] = "worldbank"
     custom_source_url: str | None = None
     who_indicator_code: str | None = None
     who_indicator_name: str | None = None
@@ -36,6 +41,16 @@ class IntegrationRequest(BaseModel):
     climate_moving_average: list[int] = Field(default_factory=list)
     spatial_level: Literal["country", "admin1"] = "country"
     admin1_codes: list[str] | None = None
+
+    @model_validator(mode="after")
+    def normalise_population_source(self) -> "IntegrationRequest":
+        # The form always sends its default ("worldbank"); in admin1 mode that
+        # value is never used, so it must not appear in the exported request.
+        if self.spatial_level == "admin1":
+            self.population_source = "admin1_bundled"
+        elif self.population_source == "admin1_bundled":
+            raise ValueError("population_source='admin1_bundled' requires spatial_level='admin1'.")
+        return self
 
     @field_validator("admin1_codes")
     @classmethod

@@ -336,18 +336,66 @@ def test_admin1_without_population_reports_not_provided_instead_of_gap(client):
     assert not any(s.startswith("Province population:") for s in body["sources"])
 
 
-def test_admin1_period_outside_bundled_data_returns_empty_instead_of_error(client):
+def test_admin1_period_outside_bundled_data_shows_gaps_instead_of_error(client):
     """Regression: Sri Lanka's Admin1 files end in 2004. A request for 2010 made
     the loaders return empty tables whose month column is not datetime, and
-    `.dt` raised (HTTP 500). Now the response is empty and says so."""
+    `.dt` raised (HTTP 500). Now every province-month is an empty row and the
+    completeness check names the bundled range (1996-01..2004-12)."""
     resp = client.post(
         "/api/integrate",
         json={**ADMIN1_BASE, "region": "Sri Lanka", "start_date": "2010-01-01", "end_date": "2010-03-31"},
     )
     assert resp.status_code == 200
     body = resp.json()
-    assert body["data"] == []
-    assert "Checked data completeness: no records produced." in body["steps"]
+    assert body["data"] and all(r["case_count"] is None for r in body["data"])
+    case_cov = next(c for c in body["data_coverage"] if c["column"] == "case_count")
+    assert case_cov["missing_percent"] == 100.0
+    assert case_cov["reason"] == "outside_source_coverage"
+    assert case_cov["available_range"] == {"start": "1996-01", "end": "2004-12"}
+
+
+def test_admin1_months_after_bundled_data_are_reported_as_gaps(client):
+    """Sergi's export (2026-12-08): request up to 2023-12, data end 2022-12.
+    The 2023 months must appear as empty rows and as a gap, not be omitted
+    while the completeness card says 'all requested periods have data'."""
+    resp = client.post(
+        "/api/integrate",
+        json={
+            **ADMIN1_BASE,
+            "region": "Thailand",
+            "start_date": "2022-07-01",
+            "end_date": "2023-06-30",
+            "admin1_codes": ["TH15"],
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    rows = {r["period"]: r for r in body["data"]}
+    assert len(rows) == 12
+    assert rows["2022-12"]["case_count"] is not None
+    assert rows["2023-01"]["case_count"] is None and rows["2023-01"]["admin1_name"] == "Ang Thong"
+    case_cov = next(c for c in body["data_coverage"] if c["column"] == "case_count")
+    assert case_cov["missing_count"] == 6
+    assert case_cov["missing_ranges"] == [{"start": "2023-01", "end": "2023-06"}]
+    assert case_cov["reason"] == "outside_source_coverage"
+    assert not any(s == "Checked data completeness: all requested periods have data." for s in body["steps"])
+
+
+def test_admin1_request_echo_does_not_claim_a_national_population_source(client):
+    resp = client.post(
+        "/api/integrate",
+        json={**ADMIN1_BASE, "region": "Thailand", "start_date": "2015-01-01", "end_date": "2015-01-31",
+              "admin1_codes": ["TH10"], "population_source": "worldbank"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["request_echo"]["population_source"] == "admin1_bundled"
+
+    country = client.post(
+        "/api/integrate",
+        json={**ADMIN1_BASE, "spatial_level": "country", "region": "Thailand",
+              "start_date": "2015-01-01", "end_date": "2015-01-31", "population_source": "admin1_bundled"},
+    )
+    assert country.status_code == 422
 
 
 @pytest.mark.parametrize("region,year", [("Laos", "2004"), ("El Salvador", "2005")])
@@ -361,3 +409,25 @@ def test_admin1_accepts_countries_without_national_dengue_series(client, region,
     assert resp.status_code == 200
     rows = resp.json()["data"]
     assert rows and any(r["case_count"] is not None for r in rows)
+
+
+def test_admin1_gap_ranges_are_per_province_and_listed_once(client):
+    """Two provinces missing the same months: one range, counted in
+    province-months; a gap never spans from one province into the next."""
+    resp = client.post(
+        "/api/integrate",
+        json={
+            **ADMIN1_BASE,
+            "region": "Thailand",
+            "start_date": "2022-07-01",
+            "end_date": "2023-06-30",
+            "admin1_codes": ["TH15", "TH37"],
+        },
+    )
+    body = resp.json()
+    case_cov = next(c for c in body["data_coverage"] if c["column"] == "case_count")
+    assert case_cov["missing_count"] == 12
+    assert case_cov["missing_ranges"] == [{"start": "2023-01", "end": "2023-06"}]
+    assert case_cov["first_available"] == "2022-07" and case_cov["last_available"] == "2022-12"
+    step = next(s for s in body["steps"] if s.startswith("Checked data completeness"))
+    assert "case_count missing for 12 of 24 province-months (2023-01 – 2023-06)" in step

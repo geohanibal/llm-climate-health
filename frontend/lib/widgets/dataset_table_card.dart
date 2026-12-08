@@ -49,8 +49,10 @@ class DatasetTableCard extends StatelessWidget {
       child: _HorizontalScroll(
         child: DataTable(
           columns: [
-            if (hasAdmin1) const DataColumn(label: Text('admin1_pcode')),
-            if (hasAdmin1) const DataColumn(label: Text('admin1_name')),
+            // On screen readable labels; CSV/JSON keep the machine names
+            // admin1_pcode / admin1_name (HDX P-code convention).
+            if (hasAdmin1) const DataColumn(label: Text('P-code')),
+            if (hasAdmin1) const DataColumn(label: Text('Province')),
             const DataColumn(label: Text('Period')),
             const DataColumn(label: Text('Cases')),
             const DataColumn(label: Text('Population')),
