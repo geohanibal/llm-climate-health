@@ -435,8 +435,9 @@ read in full text.
   Columbia University. bib key `nissan2021`.
 - **Files:** `docs_ka/motivacia/papers/nissan_2021_malariaj.pdf` (16 pp.),
   Georgian study translation `nissan_2021_targmani.tex/.pdf`.
-- **Caveat:** a published *Correction* exists (doi 10.1186/s12936-021-03747-6) —
-  NOT yet read; check before quoting.
+- **Correction** (doi 10.1186/s12936-021-03747-6, PMC8111891, read 2026-12-09):
+  formatting only — the six "Practical recommendations" were not numbered and the
+  last sentence of the Box was outside the box in the PDF. No quoted text affected.
 - **Verified quotes (page = journal PDF):**
   - p. 2: "Malaria has always been understood as a climate-sensitive disease, with
     transmission historically associated with summer months in temperate zones and
@@ -469,19 +470,30 @@ read in full text.
   directly (secondary: "zit. nach Nissan et al. 2021"); do not use the
   eradication-policy critique.
 
-### P7 — Usmani et al. 2021 (cholera) — VERIFIED via Europe PMC full text (2026-12-07); PDF missing
+### P7 — Usmani et al. 2021 (cholera) — VERIFIED (full text 2026-12-07, pages checked in journal PDF 2026-12-09)
 - **Ref:** Usmani M., Brumfield K. D., Jamal Y., Huq A., Colwell R. R., Jutla A.
   (2021). A Review of the Environmental Trigger and Transmission Components for
   Prediction of Cholera. *Tropical Medicine and Infectious Disease* 6(3), 147.
   doi:10.3390/tropicalmed6030147. Review, CC BY 4.0. bib key `usmani2021`.
-- **Files:** Georgian translation `docs_ka/motivacia/papers/usmani_2021_targmani.tex/.pdf`
-  (sections, no page numbers). **PDF not downloaded** (MDPI blocks automated
-  download) — Sergi downloads manually from mdpi.com/2414-6366/6/3/147; page
-  numbers for quotes only from that PDF.
-- **Verified quote (Abstract):** "Climate variables influence the occurrence,
-  growth, and distribution of Vibrio cholerae in the aquatic environment. Together
-  with socio-economic factors, these variables affect the incidence and intensity
-  of cholera outbreaks."
+- **Files:** `docs_ka/motivacia/papers/usmani_2021_tropicalmed.pdf` (13 pp.,
+  downloaded by Sergi 2026-12-09), Georgian translation `usmani_2021_targmani.tex/.pdf`.
+- **Verified quotes (page = journal PDF, "x of 13"):**
+  - p. 1 (Abstract): "Climate variables influence the occurrence, growth, and
+    distribution of Vibrio cholerae in the aquatic environment. Together with
+    socio-economic factors, these variables affect the incidence and intensity
+    of cholera outbreaks."
+  - p. 2: "The dominant hypothesis for epidemic cholera is related to conditions
+    when the air temperature is [...] anomalously high and excess rainfall occurs
+    with insufficient and/or damaged WASH infrastructure in the region." [check
+    elision against PDF before quoting]
+  - p. 4: environmental parameters (SST, sea surface height, chlorophyll,
+    precipitation, salinity) "suggested their use in cholera risk prediction";
+    p. 4 also the "four weeks" trigger hypothesis = their ref. [15] (secondary).
+  - p. 6: "The integration of environmental variables into SEIR models will
+    therefore be expected to yield better performance."
+  - p. 7: "models relying solely on the variability of environmental factors have
+    shown remarkable success in real-time cholera prediction".
+  - p. 8: climate-change / emergence quotes (Discussion).
 - **Use:** Kap. 2 (cholera climate-sensitive, environmental trigger); Kap. 8
   limitation: cholera/malaria in the system only annual national WHO GHO data,
   while trigger models work weekly/local; Kap. 9: SST, chlorophyll, salinity,
