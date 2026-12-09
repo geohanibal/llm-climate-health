@@ -152,17 +152,57 @@ würden $30 \cdot 300 = 9\,000$. Bei korrekter Verteilung entfallen auf jeden Ta
 10 Fälle, und die Summe bleibt 300. Die Temperatur wird dagegen beim Vergröbern
 gemittelt.
 
-\section{Anforderungen ohne direkten Literaturbezug}
+\section{Anforderungen ohne direkten Literaturbezug}\label{sec:weitere-anf}
 
 Der ursprüngliche Anforderungskatalog (FR-01 bis FR-22) entstand vor der
-Literaturanalyse. Ein Teil davon lässt sich nachträglich begründen (FR-17,
-FR-19, FR-20, siehe oben). Weitere Anforderungen ergeben sich aus dem Ziel
-\enquote{ohne Programmierkenntnisse} (natürlichsprachliche Anfrage FR-01,
-verständliche Erklärungen FR-09, Chat-Assistent FR-13, Weltkarte FR-22,
-PDF-Bericht FR-21) und aus Vorgaben der Betreuer (u.\,a.\ FR-03 bis FR-08).
-Chat-Assistent und Weltkarte wurden vom Verfasser ergänzt, um die Bedienung zu
-erleichtern; sie werden als Usability-Anforderungen begründet (abgestimmt in der
-Besprechung vom 2.~November 2026).
+Literaturanalyse. Drei dieser Anforderungen ließen sich nachträglich aus den
+Beispielpublikationen begründen (FR-17, FR-19, FR-20, siehe oben). Die übrigen
+leiten sich aus dem Ziel der Arbeit, aus Vorgaben der Betreuer, aus dem
+Betrieb oder aus Ergänzungen des Verfassers ab; Tabelle~\ref{tab:weitere-anf} fasst sie nach ihrer Herkunft
+zusammen.
+
+\begin{longtable}{@{}p{0.27\linewidth}p{0.47\linewidth}p{0.2\linewidth}@{}}
+\caption{Anforderungen ohne direkten Literaturbezug, nach Herkunft}\label{tab:weitere-anf}\\
+\toprule
+Begründung & Anforderung & Herkunft \\
+\midrule
+\endfirsthead
+\toprule
+Begründung & Anforderung & Herkunft \\
+\midrule
+\endhead
+Nutzung ohne Programmierkenntnisse (Kapitel~\ref{kap:einleitung}) &
+  FR-01 natürlichsprachliche Anfrage; FR-09 Erklärung jedes Schritts in
+  verständlicher Sprache; FR-13 Chat-Assistent; FR-21 PDF-Bericht; FR-22
+  Weltkarte zur Länderauswahl & Projektkonzept (FR-01, FR-09); vom Verfasser
+  ergänzt (FR-13, FR-21, FR-22) \\
+Nachvollziehbarkeit & FR-03 sichtbares Protokoll aller
+  Verarbeitungsschritte; FR-04 Klimadaten nur aus wissenschaftlichen oder
+  amtlichen Quellen; FR-18 Protokoll der Umformungen bei eigenen Dateien &
+  Vorgaben der Betreuer (FR-03, FR-04); vom Verfasser ergänzt (FR-18) \\
+Offenheit für weitere Quellen & FR-05 Auswahl zwischen mehreren Quellen;
+  FR-06/FR-07 eigene Quellen per URL oder Datei; FR-16 Suche nach
+  Fallzahlquellen bei WHO GHO und HDX & Vorgaben der Betreuer (FR-05 bis FR-07); vom Verfasser ergänzt (FR-16) \\
+Weiterverwendung der Daten & FR-02 Auswahl der Region; FR-08 Download als CSV
+  und JSON (erweitert durch FR-25) & Vorgaben der Betreuer \\
+Betrieb & FR-10 Ratenlimits externer Dienste einhalten; FR-11
+  Zwischenspeicher mit Prüfzeitpunkt; FR-12 Erweiterbarkeit um Krankheiten und
+  Regionen & Projektkonzept und Betrieb \\
+Zusatzfunktionen & FR-14 Literatur-Wissensbasis; FR-15 Extraktion von
+  Metadaten aus Publikationen & vom Verfasser ergänzt; nicht Gegenstand der Evaluation \\
+\bottomrule
+\end{longtable}
+
+\noindent Die Anforderungen der ersten Zeile folgen unmittelbar aus der
+Zielgruppe: Forschende, die Daten nicht selbst per Programm aufbereiten
+(Kapitel~\ref{kap:einleitung}), sollen das System ohne Einarbeitung in eine
+Programmierumgebung bedienen können. Chat-Assistent und Weltkarte erweitern
+diese Bedienung, sind für die Erstellung eines Datensatzes aber nicht
+erforderlich; Kapitel~\ref{kap:evaluation} bewertet sie daher nur am Rande.
+Ergänzend gelten nicht-funktionale Anforderungen, von denen drei den Entwurf
+prägen: Das System läuft als ein einziger Container (NFR-02), Abruf,
+Harmonisierung, Analyse und Darstellung sind getrennte Module (NFR-04), und
+die Verfeinerung von Fallzahlen auf Tage erhält deren Summe (NFR-06).
 
 \section{Abgrenzung}
 
