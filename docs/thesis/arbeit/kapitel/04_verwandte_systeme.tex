@@ -1,4 +1,119 @@
 % Kapitel: Verwandte Systeme
+% Fakten nur aus THESIS_KNOWLEDGE_BASE.md bzw. offiziellen Seiten (geprüft am 09.12.2026).
 \chapter{Verwandte Systeme}\label{kap:verwandt}
 
-\todo{Kapitel noch nicht geschrieben}
+Dieses Kapitel ordnet das entwickelte System in bestehende Angebote ein. Es
+unterscheidet drei Gruppen: Datenbanken für Fallzahlen, Dienste für
+Klimadaten und Plattformen, die beide Datenarten verbinden oder darauf
+Vorhersagen aufbauen. Abschließend werden die Systeme mit den Anforderungen
+aus Kapitel~\ref{kap:anforderungen} verglichen.
+
+\section{Datenbanken für Fallzahlen}
+
+Neben OpenDengue (Abschnitt~\ref{sec:datenquellen}) gibt es weitere Sammlungen
+von Fallzahlen. \textcite[S.~2]{clarke2024} vergleichen OpenDengue mit Project
+Tycho, PAHO PLISA, dem ECDC, GIDEON und ProMED. Nach ihrer Einschätzung
+erreichte bis dahin keine dieser Datenbanken zugleich globale Abdeckung,
+öffentliche Verfügbarkeit, maschinenlesbare Formate mit hoher räumlicher und
+zeitlicher Auflösung und eine dauerhafte Aktualisierung (ebd.). ProMED etwa
+bietet keine tabellarischen, maschinenlesbaren Downloads und erfordert daher
+erhebliche manuelle Aufbereitung (ebd.). Allen diesen Angeboten ist gemeinsam,
+dass sie Fallzahlen bereitstellen, die Verknüpfung mit Klimadaten aber den
+Nutzern überlassen.
+
+\section{Dienste für Klimadaten}
+
+Auf der Klimaseite sollen verschiedene Initiativen Gesundheitsakteuren den
+Zugang zu Klimainformationen erleichtern. Die Initiative ENACTS (Enhancing
+National Climate Services) des International Research Institute for Climate
+and Society kombiniert qualitätsgeprüfte Daten nationaler Messnetze mit
+Satellitenschätzungen des Niederschlags sowie Höhen- und
+Reanalyse-Temperaturdaten; das Ergebnis ist ein hoch aufgelöster gerasterter
+Datensatz, der in nationalen Datenarchiven bereitgestellt wird
+\parencite[S.~13]{nissan2021}. ENACTS richtet sich vor allem an
+Entscheidungsträger in Afrika.\footnote{\url{https://iri.columbia.edu/resources/enacts/}
+(geprüft am 09.12.2026).} Für die Gesundheitsinformationsplattform DHIS2
+(Abschnitt~\ref{sec:plattformen}) gibt es die \emph{Climate App}, mit der sich
+globale Klimadatensätze über Google Earth Engine ohne Programmierung
+importieren lassen, sowie die quelloffenen \emph{Climate Tools} für eigene
+Datenpipelines.\footnote{\url{https://dhis2.org/climate/} (geprüft am
+09.12.2026).} Solche Dienste liefern Klimadaten; die Fallzahlen kommen aus
+einem anderen System.
+
+\section{Plattformen zur Integration und Vorhersage}\label{sec:plattformen}
+
+\paragraph{DHIS2 und Chap.}
+DHIS2 ist eine quelloffene, webbasierte Plattform zur Erfassung, Verwaltung,
+Visualisierung und Integration von Daten, die vor allem als
+Gesundheitsinformationssystem eingesetzt wird; sie wird vom HISP Centre der
+Universität Oslo koordiniert und nach eigenen Angaben in mehr als 80 Ländern
+mit niedrigem und mittlerem Einkommen als staatliches System für
+Gesundheitsdaten genutzt.\footnote{\url{https://dhis2.org/about/} (geprüft am
+09.12.2026).} Darauf baut die Chap Modeling Platform auf, eine quelloffene
+Plattform für Klima-Gesundheits-Modelle. Sie bezieht Gesundheitsdaten aus
+DHIS2 und Klimadaten aus der Climate App, trainiert und bewertet
+Vorhersagemodelle und spielt die Vorhersagen nach DHIS2 zurück; sie lässt sich
+auch als eigenständiges Python-Paket nutzen.\footnote{\url{https://chap.dhis2.org/}
+(geprüft am 09.12.2026).} DHIS2 und Chap sind damit auf Gesundheitsbehörden
+ausgerichtet, die ihre eigenen Meldedaten in einem DHIS2-System führen.
+
+\paragraph{DART.}
+DART (Dengue Advanced Readiness Tools) ist ein Vorhersagesystem für
+Dengue-Ausbrüche der Oxford University Clinical Research Unit in Vietnam,
+finanziert vom Wellcome Trust. Es soll für Ho-Chi-Minh-Stadt und Hanoi
+Vorhersagen auf Distriktebene von Echtzeit bis vier Wochen im Voraus liefern
+und dafür Wettervorhersagen, Mückenpopulations- und epidemiologische Modelle
+verbinden.\footnote{\url{https://www.dartdengue.org/} (geprüft am 09.12.2026).}
+Aus dem Projekt stammt die DART-Pipeline
+\parencite{dasgupta2025}, das diesem System am nächsten verwandte Werkzeug. Sie
+lädt für ein Land und einen Zeitraum Daten wie ERA5, WorldPop und
+Verwaltungsgrenzen aus GADM herunter und aggregiert sie räumlich auf
+Verwaltungseinheiten, je nach Variable als bevölkerungs- oder
+flächengewichtetes Mittel, sowie zeitlich auf Wochen oder Monate (Methods).
+Bedient wird sie über eine Kommandozeile in Python (ebd.). Die Autoren
+begründen das Werkzeug damit, dass Forschende verstreute Plattformen nutzen
+und aufwendige Vorverarbeitungsschritte unter Umständen von Hand durchführen
+müssen (Introduction). Fallzahlen verknüpft die Pipeline nicht selbst;
+epidemiologische Daten seien häufig nicht offen zugänglich, und Werkzeuge für
+Meldeverzögerungen oder fehlende Daten enthalte sie bislang nicht
+(Discussion).
+
+\section{Vergleich und Abgrenzung}
+
+Tabelle~\ref{tab:vergleich} stellt die Systeme einigen Anforderungen aus
+Kapitel~\ref{kap:anforderungen} gegenüber. Die DART-Pipeline löst die
+räumliche Aggregation von Klimadaten gründlicher als das hier entwickelte
+System, das je Provinz nur einen repräsentativen Punkt abfragt; DHIS2 und Chap
+gehen mit Vorhersagemodellen deutlich weiter. Keines der betrachteten Systeme
+verbindet jedoch öffentliche Fallzahlen und Klimadaten zu einer Analysetabelle
+mit Lags, Lückenkennzeichnung und Herkunftsangaben, die ohne
+Programmierkenntnisse und ohne eigene Infrastruktur über eine
+natürlichsprachliche Anfrage erzeugt werden kann. Diese Lücke adressiert die
+vorliegende Arbeit.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Vergleich mit verwandten Systemen (Angaben nach den genannten Quellen)}\label{tab:vergleich}
+\begin{tabular}{@{}p{5.6cm}ccccc@{}}
+\toprule
+ & \rotatebox{90}{OpenDengue} & \rotatebox{90}{ENACTS} & \rotatebox{90}{DHIS2 + Chap} & \rotatebox{90}{DART-Pipeline} & \rotatebox{90}{dieses System} \\
+\midrule
+Fallzahlen bereitstellen & ja & -- & eigene\textsuperscript{a} & -- & ja \\
+Klimadaten bereitstellen & -- & ja & ja & ja & ja \\
+Fälle und Klima zu einer Tabelle verknüpfen & -- & -- & ja & -- & ja \\
+Subnationale Einheiten (FR-28) & ja & ja & ja & ja & ja \\
+Flächen-/bevölkerungsgewichtete Aggregation & -- & -- & ? & ja & -- \\
+Lag-Variablen (FR-23) & -- & -- & ? & -- & ja \\
+Lücken erkennen und begründen (FR-26) & -- & -- & ? & -- & ja \\
+Herkunftsangaben zu den Daten (FR-25) & ja & ? & ? & ja\textsuperscript{b} & ja \\
+Bedienung ohne Programmierung (FR-01) & ja & ja & ja & -- & ja \\
+Ohne eigene Infrastruktur nutzbar & ja & ja & -- & -- & ja \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize ? = in den geprüften Quellen nicht beschrieben.
+\textsuperscript{a}\,Meldedaten der jeweiligen Gesundheitsbehörde im eigenen DHIS2-System.
+\textsuperscript{b}\,Metadaten in den netCDF-Dateien (Methods).
+\end{table}
