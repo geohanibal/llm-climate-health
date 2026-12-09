@@ -483,9 +483,9 @@ read in full text.
     socio-economic factors, these variables affect the incidence and intensity
     of cholera outbreaks."
   - p. 2: "The dominant hypothesis for epidemic cholera is related to conditions
-    when the air temperature is [...] anomalously high and excess rainfall occurs
-    with insufficient and/or damaged WASH infrastructure in the region." [check
-    elision against PDF before quoting]
+    when the air temperature is suddenly anomalously high and excess rainfall occurs
+    with insufficient and/or damaged WASH infrastructure in the region." (checked
+    verbatim against PDF 2026-12-09; the hypothesis itself cites refs [14,15])
   - p. 4: environmental parameters (SST, sea surface height, chlorophyll,
     precipitation, salinity) "suggested their use in cholera risk prediction";
     p. 4 also the "four weeks" trigger hypothesis = their ref. [15] (secondary).
