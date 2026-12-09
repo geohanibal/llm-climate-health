@@ -66,7 +66,7 @@ Zwischenjahre (S.~7), Klimadaten als bevölkerungsgewichtetes Mittel je Provinz
 (S.~7), auf den Stand von 2008 eingefrorene Verwaltungsgrenzen (S.~8) sowie
 verzögerte Klimaeffekte als gleitender Dreimonatsmittelwert über Lag~0--2 (S.~9).
 
-\section{Abgeleitete Anforderungen (Traceability-Matrix)}
+\section{Abgeleitete Anforderungen (Traceability-Matrix)}\label{sec:trace}
 
 \begin{longtable}{@{}p{0.27\linewidth}p{0.22\linewidth}p{0.33\linewidth}p{0.1\linewidth}@{}}
 \caption{Zuordnung Schritt $\rightarrow$ Publikation $\rightarrow$ Anforderung}\label{tab:trace}\\
@@ -98,7 +98,7 @@ Vergleichbarkeit zwischen Quellen beurteilen & Clarke S.~2 &
   FR-27: zwei Quellen im Überlappungszeitraum vergleichen & umgesetzt \\
 Zusammenhänge explorativ prüfen & Lags: Suttirat S.~7; Lowe S.~e212 &
   FR-19: Kreuzkorrelationen Lag 0--3 (Pearson, Spearman) & umgesetzt \\
-Daten je subnationaler Region; Zusammenführung geänderter Einheiten (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat S.~5; Lowe S.~e211; Colón-González S.~7--8; Besprechung 2.11.2026 &
+Daten je subnationaler Region; Zusammenführung geänderter Einheiten (Bueng Kan $\rightarrow$ Nong Khai) & Suttirat S.~5; Lowe S.~e211; Colón-González S.~7--8 &
   FR-28: Fall-, Klima- und Bevölkerungsdaten je subnationaler Region (Provinz) für Länder, in denen die Krankheit verbreitet ist & teilweise umgesetzt (Fälle, Klima: vier Länder; Bevölkerung: nur Thailand) \\
 \bottomrule
 \end{longtable}
@@ -206,11 +206,10 @@ die Verfeinerung von Fallzahlen auf Tage erhält deren Summe (NFR-06).
 
 \section{Abgrenzung}
 
-Subnationale Einheiten waren zunächst als Grenze vorgesehen. Nach der
-Besprechung vom 2.~November 2026 werden sie für Länder, in denen die Krankheit
-verbreitet ist, als Anforderung umgesetzt (FR-28); Länder ohne nennenswerte
-Verbreitung können ausgeschlossen werden \todo{Quelle für die Einstufung als
-Endemieland}. Folgende Schritte aus den Beispielpublikationen werden bewusst nicht
+Subnationale Daten (FR-28) stellt das System für die vier Länder bereit, für die
+OpenDengue Dengue-Fallzahlen auf Provinzebene enthält und die in
+Abschnitt~\ref{sec:trace} begründet sind; für alle übrigen Länder arbeitet es auf
+Länderebene. Folgende Schritte aus den Beispielpublikationen werden bewusst nicht
 umgesetzt; sie werden in Kapitel~8 als Grenzen diskutiert:
 \begin{itemize}[nosep]
   \item bioklimatische Indikatoren und Fernerkundungsdaten (Suttirat S.~5);
