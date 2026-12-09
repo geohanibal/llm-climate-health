@@ -519,6 +519,42 @@ read in full text.
   as `\parencite[Abstract]{hersbach2020}`. Do NOT claim anything beyond the
   abstract (e.g. "most used reanalysis") without reading the full text.
 
+### P9–P12 — Sources for Kap. 2.3 (ETL) and 2.4 (LLM) — VERIFIED 2026-12-09
+
+All four: metadata checked via Crossref API; wording checked in the full text
+(open versions). Only paraphrases used in the thesis, no direct quotes.
+- **P9 Vassiliadis P (2009).** A Survey of Extract–Transform–Load Technology.
+  Int J Data Warehousing and Mining 5(3):1–27, doi 10.4018/jdwm.2009070101.
+  Author's PDF (cs.uoi.gr, journal layout, same page numbers). Bib `vassiliadis2009`.
+  p. 1: ETL = processes for initial loading and periodic refreshment of a data
+  warehouse; three problems: different schemata -> common global schema;
+  quality problems ("conflicting or missing information"); regular refresh.
+  p. 2: tasks (i) extraction, (ii) transportation, (iii) transformation incl.
+  computation of new values, (iv) isolation and cleansing of problematic
+  tuples, (v) loading. Use: Kap. 2.3 definition.
+- **P10 Wilkinson MD et al. (2016).** The FAIR Guiding Principles for
+  scientific data management and stewardship. Sci Data 3:160018, doi
+  10.1038/sdata.2016.18 (Europe PMC PMC4792175). Bib `wilkinson2016`.
+  Principles verbatim: "R1.1. (meta)data are released with a clear and
+  accessible data usage license"; "R1.2. (meta)data are associated with
+  detailed provenance". Use: Kap. 2.3 provenance (FR-18), licences.
+- **P11 Ji Z et al. (2023).** Survey of Hallucination in Natural Language
+  Generation. ACM Comput Surv 55(12):1–38, doi 10.1145/3571730. Bib `ji2023`.
+  Wording checked in arXiv 2202.03629 (page numbers differ from the journal ->
+  cite by section). Sect. 2: hallucination = "the generated content that is
+  nonsensical or unfaithful to the provided source content"; Sect. 2.1:
+  intrinsic (contradicts the source) vs extrinsic (cannot be verified from
+  the source).
+- **P12 Huang L et al. (2025).** A Survey on Hallucination in Large Language
+  Models: Principles, Taxonomy, Challenges, and Open Questions. ACM Trans Inf
+  Syst 43(2):1–55, doi 10.1145/3703155. Bib `huang2025`. Wording checked in
+  arXiv 2311.05232 -> cite by section. Sect. 1: LLMs generate "plausible yet
+  nonfactual content"; convincing human-like responses make detection
+  difficult. Sect. 2: factuality vs faithfulness hallucination. Sect. 2.1:
+  LLMs = general-purpose transformer-based models trained on massive corpora
+  (GPT-3, PaLM, LLaMA, GPT-4, Gemini); emergent abilities: in-context
+  learning, chain-of-thought, instruction following.
+
 ### Candidates still to find
 
 - Case study 2: malaria or cholera paper with MONTHLY/WEEKLY data and open data.

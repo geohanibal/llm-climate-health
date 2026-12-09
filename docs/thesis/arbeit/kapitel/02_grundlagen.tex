@@ -162,10 +162,80 @@ Bevölkerung & DOPA über NSO & Jahr & Provinz (TH) & nicht angegeben \\
 
 \section{ETL}\label{sec:etl}
 
-\todo{Extract-Transform-Load, Harmonisierung (Zeit, Raum, Einheiten),
-Provenienz; Quelle für die ETL-Definition noch zu finden}
+Der Begriff ETL (\emph{Extract, Transform, Load}) stammt aus dem Bereich der
+Data Warehouses. Dort bezeichnet er die Prozesse, die Daten aus mehreren
+operativen oder externen Quellen erstmals in ein Data Warehouse laden und
+dessen Inhalt regelmäßig aktualisieren \parencite[S.~1]{vassiliadis2009}.
+\textcite{vassiliadis2009} nennt drei Probleme, die solche Prozesse lösen
+müssen: Die Quellen strukturieren ihre Informationen in völlig
+unterschiedlichen Schemata, sodass die Daten in ein gemeinsames Zielschema
+überführt werden müssen; die Quelldaten weisen Qualitätsprobleme auf, darunter
+widersprüchliche oder fehlende Werte; und weil sich die Quellen ändern, muss
+der Bestand regelmäßig erneuert werden (S.~1). Zu den Aufgaben eines
+ETL-Prozesses zählen entsprechend das Extrahieren der benötigten Daten, ihre
+Transformation einschließlich der Berechnung neuer Werte, das Aussondern und
+Bereinigen problematischer Datensätze sowie das Laden in die Zielstruktur
+(ebd., S.~2).
+
+Übertragen auf diese Arbeit ist das Ziel kein Data Warehouse, sondern eine
+einzelne Analysetabelle, in der jede Zeile eine Region und einen Zeitraum
+beschreibt. Die drei Probleme treten dabei in ähnlicher Form auf. Der
+\emph{Extract}-Schritt ruft Fall-, Klima- und Bevölkerungsdaten aus den in
+Abschnitt~\ref{sec:datenquellen} beschriebenen Quellen ab. Der
+\emph{Transform}-Schritt bringt sie auf eine gemeinsame Einheit; im Folgenden
+wird dieser Schritt als \emph{Harmonisierung} bezeichnet. Er umfasst die Zeit
+(tägliche Klimawerte werden zu Monats- oder Jahreswerten zusammengefasst,
+jährliche Bevölkerungszahlen auf Monate übertragen), den Raum (Rasterzellen
+oder Messpunkte werden Ländern oder Provinzen zugeordnet, geänderte
+Verwaltungsgrenzen werden vereinheitlicht) und die Einheiten (etwa Fallzahlen
+in Inzidenzen pro 100\,000 Einwohner). Hinzu kommen abgeleitete Merkmale wie
+zeitlich verschobene Klimavariablen sowie der Umgang mit Lücken. Der
+\emph{Load}-Schritt erzeugt die zusammengeführte Tabelle und stellt sie zum
+Export bereit.
+
+Damit eine solche Tabelle nachgenutzt werden kann, muss nachvollziehbar sein,
+woher jeder Wert stammt und wie er verändert wurde. Die FAIR-Prinzipien für
+wissenschaftliche Daten fordern dafür unter anderem eine klare Lizenz und eine
+detaillierte Herkunftsbeschreibung (\emph{Provenienz}) der Daten und Metadaten
+\parencite[Prinzipien R1.1 und R1.2]{wilkinson2016}. Auch
+\textcite[S.~2]{clarke2024} betonen, dass Fallzahlen bis zu ihrer
+ursprünglichen Quelle zurückverfolgbar sein müssen. Das hier entwickelte System
+gibt deshalb zu jedem Ergebnis die verwendeten Quellen, Lizenzen und
+Verarbeitungsschritte mit aus.
 
 \section{Large Language Models}\label{sec:llm}
 
-\todo{Was ein LLM ist; natürliche Sprache in strukturierte Parameter;
-Halluzinationen und warum das System die Ausgabe prüft; Quelle noch zu finden}
+Large Language Models (LLMs) sind allgemein einsetzbare Sprachmodelle auf
+Basis der Transformer-Architektur, die auf sehr großen Textmengen trainiert
+werden; bekannte Beispiele sind GPT-4, LLaMA und Gemini
+\parencite[Abschn.~2.1]{huang2025}. Mit wachsender Daten- und Modellgröße
+zeigen sie Fähigkeiten, für die sie nicht eigens trainiert wurden, darunter
+das Lernen aus Beispielen in der Eingabe und das Befolgen von Anweisungen
+(ebd.). Dadurch kann ein LLM eine Aufgabe übernehmen, die in natürlicher
+Sprache beschrieben ist, ohne dass dafür ein eigenes Modell trainiert werden
+muss.
+
+Diese Arbeit nutzt diese Fähigkeit an zwei Stellen. Erstens übersetzt das
+System eine frei formulierte Anfrage, etwa \enquote{monatliche Dengue-Fälle in
+Thailand von 2010 bis 2020 mit Temperatur und Niederschlag}, in strukturierte
+Parameter (Krankheit, Region, Zeitraum, Variablen), mit denen die
+ETL-Schritte ausgeführt werden. Zweitens erläutert es die durchgeführten
+Verarbeitungsschritte und Ergebnisse in allgemein verständlicher Sprache.
+
+Beide Einsätze sind durch ein bekanntes Problem von LLMs begrenzt: Sie können
+Inhalte erzeugen, die plausibel klingen, aber sachlich falsch oder nicht
+belegt sind. Dieses Verhalten wird als \emph{Halluzination} bezeichnet
+\parencite[Abschn.~1]{huang2025}. \textcite[Abschn.~2]{ji2023} definieren
+Halluzination als erzeugten Inhalt, der unsinnig ist oder der vorgegebenen
+Quelle nicht treu ist, und unterscheiden zwischen \emph{intrinsischen}
+Halluzinationen, die der Quelle widersprechen, und \emph{extrinsischen}, die
+sich anhand der Quelle nicht überprüfen lassen. \textcite[Abschn.~2.3]{huang2025}
+unterscheiden für LLMs zwischen Abweichungen von überprüfbaren Fakten
+(\emph{factuality}) und Abweichungen von der Eingabe des Nutzers oder
+Widersprüchen innerhalb der Antwort (\emph{faithfulness}). Da überzeugend
+formulierte Antworten das Erkennen solcher Fehler erschweren (ebd.,
+Abschn.~1), darf die Ausgabe eines LLM in einem Datenwerkzeug nicht ungeprüft
+übernommen werden. Das System lässt das Modell deshalb nur Werte aus fest
+vorgegebenen Listen wählen und prüft jede Antwort, bevor sie verwendet wird;
+die Daten selbst berechnet es ohne LLM. Die Umsetzung beschreiben
+Kapitel~\ref{kap:konzept} und~\ref{kap:implementierung}.
