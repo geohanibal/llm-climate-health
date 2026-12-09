@@ -428,6 +428,68 @@ read in full text.
 
 - S. Keshav, "How to Read a Paper", ACM SIGCOMM CCR, 2007 — reading method.
 
+### P6 — Nissan, Ukawuba & Thomson 2021 (malaria) — VERIFIED (full text read 2026-12-07)
+- **Ref:** Nissan H., Ukawuba I., Thomson M. (2021). Climate-proofing a malaria
+  eradication strategy. *Malaria Journal* 20, 190. doi:10.1186/s12936-021-03718-x.
+  Review, CC BY 4.0. Affiliations: LSE Grantham Institute; IRI and Mailman School,
+  Columbia University. bib key `nissan2021`.
+- **Files:** `docs_ka/motivacia/papers/nissan_2021_malariaj.pdf` (16 pp.),
+  Georgian study translation `nissan_2021_targmani.tex/.pdf`.
+- **Caveat:** a published *Correction* exists (doi 10.1186/s12936-021-03747-6) —
+  NOT yet read; check before quoting.
+- **Verified quotes (page = journal PDF):**
+  - p. 2: "Malaria has always been understood as a climate-sensitive disease, with
+    transmission historically associated with summer months in temperate zones and
+    humid lowlands in tropical regions."
+  - p. 4: "Given the non-linear dependence of malaria transmission on changes in
+    temperature and rainfall, climate variability has much more important
+    implications for efforts to control and eliminate malaria than gradual
+    long-term trends, particularly for rainfall."
+  - p. 4: WMO recommends trends only between windows of "at least 30 years in duration".
+  - p. 5: "These changes favour malaria transmission within an optimum relative humidity range of approximately 60–80%" (their refs [29], [30]).
+  - p. 6: "The interaction of minimum and maximum temperature with rainfall may
+    complicate the impact on malaria [...]" and "Lag relationships exist between
+    temperature, humidity, rainfall and their individual and combined effect on
+    malaria transmission, increasing the difficulty of untangling relationships."
+  - p. 7: "lack of sufficiently-long data records on malaria incidence, vector
+    control programmes and local climate [...]".
+  - p. 9: "uncertainty in the temperature data was by far the most significant
+    source of uncertainty"; global climate datasets "are based on sparse
+    meteorological observations, particularly in Africa [...] only as reliable as
+    the data that went into them".
+  - p. 11: "This invaluable resource is largely underutilized by the public health
+    community." + information "at the appropriate timescale and spatial resolution".
+  - p. 13: ENACTS (national station + satellite + reanalysis, national repositories).
+- **Use:** Kap. 2 (malaria climate-sensitive); Kap. 1/2 motivation (p. 11
+  "underutilized"); Kap. 3 one paragraph: FR-23 (lags), FR-24 (Tmin/Tmax), FR-28
+  ("at any particular locality") also hold for malaria; Kap. 4 ENACTS (verify
+  official page); Kap. 8 limits (global reanalysis, short series vs 30-year rule,
+  humidity not offered); Kap. 9 (humidity, lags > 6 months).
+- **Do NOT:** cite Hacket 1937, Parham & Michael, Botswana/Venezuela studies
+  directly (secondary: "zit. nach Nissan et al. 2021"); do not use the
+  eradication-policy critique.
+
+### P7 — Usmani et al. 2021 (cholera) — VERIFIED via Europe PMC full text (2026-12-07); PDF missing
+- **Ref:** Usmani M., Brumfield K. D., Jamal Y., Huq A., Colwell R. R., Jutla A.
+  (2021). A Review of the Environmental Trigger and Transmission Components for
+  Prediction of Cholera. *Tropical Medicine and Infectious Disease* 6(3), 147.
+  doi:10.3390/tropicalmed6030147. Review, CC BY 4.0. bib key `usmani2021`.
+- **Files:** Georgian translation `docs_ka/motivacia/papers/usmani_2021_targmani.tex/.pdf`
+  (sections, no page numbers). **PDF not downloaded** (MDPI blocks automated
+  download) — Sergi downloads manually from mdpi.com/2414-6366/6/3/147; page
+  numbers for quotes only from that PDF.
+- **Verified quote (Abstract):** "Climate variables influence the occurrence,
+  growth, and distribution of Vibrio cholerae in the aquatic environment. Together
+  with socio-economic factors, these variables affect the incidence and intensity
+  of cholera outbreaks."
+- **Use:** Kap. 2 (cholera climate-sensitive, environmental trigger); Kap. 8
+  limitation: cholera/malaria in the system only annual national WHO GHO data,
+  while trigger models work weekly/local; Kap. 9: SST, chlorophyll, salinity,
+  anomalies not offered.
+- **Do NOT:** cite the "four weeks" trigger hypothesis as Usmani's own finding —
+  it is their reference [15] (secondary: "zit. nach Usmani et al. 2021");
+  no direct citation of Baracchini or Jutla works via this review.
+
 ### Candidates still to find
 
 - Case study 2: malaria or cholera paper with MONTHLY/WEEKLY data and open data.
