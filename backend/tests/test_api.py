@@ -293,7 +293,10 @@ def test_integrate_response_carries_licences_and_system_version(mock_climate):
     assert resp.status_code == 200
     body = resp.json()
     assert len(body["licenses"]) == len(body["sources"]) == 3
-    assert body["licenses"][0].startswith("Climate data: Open-Meteo API data: CC BY 4.0")
+    assert body["licenses"][0].startswith("Climate data: Weather data by Open-Meteo.com, API data under CC BY 4.0")
+    # Copernicus licence v1.2, clauses 5.1.2 and 5.1.3: attribution + disclaimer.
+    assert "Contains modified Copernicus Climate Change Service information" in body["licenses"][0]
+    assert "Neither the European Commission nor ECMWF is responsible" in body["licenses"][0]
     assert "OpenDengue" in body["licenses"][1] and "CC BY 4.0" in body["licenses"][1]
     assert "CC BY 4.0" in body["licenses"][2]
     assert body["system_version"]

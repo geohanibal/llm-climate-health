@@ -4,6 +4,7 @@ Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis)
 """
 
 import json
+from datetime import date
 import os
 import subprocess
 from pathlib import Path
@@ -186,7 +187,16 @@ CLIMATE_SOURCES = {
         # open-meteo.com/en/licence (checked 2026-11-01): "API data are offered
         # under Attribution 4.0 International (CC BY 4.0)"; reanalysis data
         # come from the Copernicus Climate Change Service (C3S).
-        "license": "Open-Meteo API data: CC BY 4.0; ERA5: Copernicus licence (credit C3S/ECMWF)",
+        # Copernicus wording: "Licence to Use Copernicus Products" v1.2,
+        # clauses 5.1.2/5.1.3 (apps.ecmwf.int/datasets/licences/copernicus,
+        # checked 2026-12-09); Open-Meteo asks for a link to the licence.
+        "license": (
+            "Weather data by Open-Meteo.com, API data under CC BY 4.0 "
+            "(https://creativecommons.org/licenses/by/4.0/); ERA5 under the Licence to Use "
+            f"Copernicus Products: Contains modified Copernicus Climate Change Service information {date.today().year}. "
+            "Neither the European Commission nor ECMWF is responsible for any use that may be made "
+            "of the Copernicus information or data it contains."
+        ),
     },
     "nasa-power": {
         "label": "NASA POWER (Prediction of Worldwide Energy Resources)",
@@ -245,7 +255,10 @@ _OPENDENGUE_V13_SPATIAL_CITATION = (
     "Clarke et al. (2024), Scientific Data 11, 296 — A global dataset of publicly "
     "available dengue case count data (OpenDengue V1.3 Spatial extract, opendengue.org)"
 )
-_OPENDENGUE_V13_LICENSE = "OpenDengue V1.3: CC BY 4.0 (figshare 10.6084/m9.figshare.24259573)"
+_OPENDENGUE_V13_LICENSE = (
+    "OpenDengue V1.3 (released 2025-05-27): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; "
+    "figshare 10.6084/m9.figshare.24259573); changes: provinces merged where boundaries changed"
+)
 
 # Province population (Admin1), bundled for Thailand only (Task L-THA).
 # Built by scripts/build_population_admin1_THA.py; see the .meta.json file for
@@ -261,6 +274,7 @@ REGIONAL_POPULATION_SOURCES: dict[str, dict[str, str]] = {
             "data years 2003-2022 without 2004, 2010, 2016 (editions not found online)"
         ),
         "license": "Licence not stated on the NSO yearbook pages (checked 2026-12-07); official statistics, cited with source",
+        "retrieved_date": "2026-12-07",
     },
 }
 
@@ -282,8 +296,8 @@ REGIONAL_CASE_DATA_SOURCES: dict[str, dict[str, str]] = {
         ),
         # Verified 2026-11-19 via HDX API https://data.humdata.org/api/3/action/package_show?id=cod-ab-tha
         "boundary_license": (
-            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO) "
-            "(dataset_source: Royal Thai Survey Department)"
+            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO, "
+            "https://creativecommons.org/licenses/by/3.0/igo/) (dataset_source: Royal Thai Survey Department)"
         ),
     },
     "LAO": {
@@ -303,8 +317,8 @@ REGIONAL_CASE_DATA_SOURCES: dict[str, dict[str, str]] = {
         ),
         # Verified 2026-11-19 via HDX API https://data.humdata.org/api/3/action/package_show?id=cod-ab-lao
         "boundary_license": (
-            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO) "
-            "(dataset_source: National Geographic Department (NGD))"
+            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO, "
+            "https://creativecommons.org/licenses/by/3.0/igo/) (dataset_source: National Geographic Department (NGD))"
         ),
     },
     "LKA": {
@@ -324,8 +338,8 @@ REGIONAL_CASE_DATA_SOURCES: dict[str, dict[str, str]] = {
         ),
         # Verified 2026-11-19 via HDX API https://data.humdata.org/api/3/action/package_show?id=cod-ab-lka
         "boundary_license": (
-            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO) "
-            "(dataset_source: Survey Department of Sri Lanka (http://www.survey.gov.lk))"
+            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO, "
+            "https://creativecommons.org/licenses/by/3.0/igo/) (dataset_source: Survey Department of Sri Lanka (http://www.survey.gov.lk))"
         ),
     },
     "SLV": {
@@ -345,8 +359,8 @@ REGIONAL_CASE_DATA_SOURCES: dict[str, dict[str, str]] = {
         ),
         # Verified 2026-11-19 via HDX API https://data.humdata.org/api/3/action/package_show?id=cod-ab-slv
         "boundary_license": (
-            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO) "
-            "(dataset_source: www.gadm.org)"
+            "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO, "
+            "https://creativecommons.org/licenses/by/3.0/igo/) (dataset_source: www.gadm.org)"
         ),
     },
 }

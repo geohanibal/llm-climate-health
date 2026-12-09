@@ -21,6 +21,10 @@ class DataCoverageCard extends StatelessWidget {
   final void Function(DateTime start, DateTime end)? onAdjustDateRange;
   final void Function(String source)? onChangeClimateSource;
 
+  /// Province (Admin1) results use the bundled ERA5 file only, so offering
+  /// another climate source there would lead to a rejected request.
+  final bool isAdmin1;
+
   const DataCoverageCard({
     super.key,
     required this.coverage,
@@ -29,6 +33,7 @@ class DataCoverageCard extends StatelessWidget {
     this.onSearchPopulationSources,
     this.onAdjustDateRange,
     this.onChangeClimateSource,
+    this.isAdmin1 = false,
   });
 
   static DateTime? _parsePeriod(String? p, {bool isEnd = false}) {
@@ -130,7 +135,9 @@ class DataCoverageCard extends StatelessWidget {
     // Alternative climate source
     String? altClimateSource;
     String? altClimateLabel;
-    if (currentClimateSource == 'open-meteo-era5') {
+    if (isAdmin1) {
+      // No alternative: see [isAdmin1].
+    } else if (currentClimateSource == 'open-meteo-era5') {
       altClimateSource = 'nasa-power';
       altClimateLabel = 'NASA POWER';
     } else if (currentClimateSource == 'nasa-power') {

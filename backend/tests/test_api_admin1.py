@@ -431,3 +431,38 @@ def test_admin1_gap_ranges_are_per_province_and_listed_once(client):
     assert case_cov["first_available"] == "2022-07" and case_cov["last_available"] == "2022-12"
     step = next(s for s in body["steps"] if s.startswith("Checked data completeness"))
     assert "case_count missing for 12 of 24 province-months (2023-01 – 2023-06)" in step
+
+
+def test_admin1_climate_gap_after_bundled_file_is_explained(client):
+    """The bundled province climate file ends 2022-12; 2023 is a gap outside the
+    source's range, not an 'unknown' gap (regression found in a manual run)."""
+    resp = client.post(
+        "/api/integrate",
+        json={**ADMIN1_BASE, "region": "Thailand", "start_date": "2022-11-01",
+              "end_date": "2023-02-28", "admin1_codes": ["TH10"]},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    temp_cov = next(c for c in body["data_coverage"] if c["column"] == "temperature_mean_c")
+    assert temp_cov["missing_ranges"] == [{"start": "2023-01", "end": "2023-02"}]
+    assert temp_cov["reason"] == "outside_source_coverage"
+    assert temp_cov["available_range"] == {"start": "2003-01", "end": "2022-12"}
+
+
+def test_admin1_sources_carry_retrieval_dates(client):
+    resp = client.post(
+        "/api/integrate",
+        json={**ADMIN1_BASE, "region": "Thailand", "start_date": "2015-01-01",
+              "end_date": "2015-01-31", "admin1_codes": ["TH10"]},
+    )
+    sources = resp.json()["sources"]
+    assert any(s.startswith("Climate data") and "retrieved 2026-12-06" in s for s in sources)
+    assert any(s.startswith("Province population:") and "retrieved 2026-12-07" in s for s in sources)
+
+
+def test_options_expose_province_case_coverage(client):
+    """The form must show the province file's range in Admin1 mode, not the
+    national series' range (Thailand: national 2009-2025, provinces to 2022)."""
+    cov = client.get("/api/options").json()["diseases"]["dengue"]["admin1_coverage"]
+    assert set(cov) == {"Thailand", "Laos", "Sri Lanka", "El Salvador"}
+    assert cov["Thailand"][1] == "2022-12"

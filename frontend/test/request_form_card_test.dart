@@ -634,4 +634,49 @@ void main() {
     expect(find.byKey(const Key('province_selector_panel')), findsOneWidget);
     expect(find.text('1 of 3 selected'), findsOneWidget);
   });
+
+  testWidgets('province mode shows the province coverage and fixed sources, and sends ERA5', (tester) async {
+    IntegrationRequestParams? submitted;
+    final options = _options(
+      diseases: const {
+        'dengue': DiseaseInfo(
+          key: 'dengue',
+          label: 'Dengue',
+          nativeResolution: 'month',
+          regions: ['Thailand'],
+          regionCoverage: {'Thailand': ['2009-01', '2025-03']},
+          admin1Coverage: {'Thailand': ['1993-01', '2022-12']},
+        ),
+      },
+    );
+    final key = GlobalKey<RequestFormCardState>();
+    await tester.pumpWidget(_wrap(
+      options,
+      formKey: key,
+      onSubmit: (p) => submitted = p,
+      fetchAdmin1Units: (_) async => const [Admin1Unit(admin1Pcode: 'TH10', admin1Name: 'Bangkok')],
+    ));
+    await tester.pumpAndSettle();
+    key.currentState!.applyPrefill(const ParsedRequest(region: 'Thailand', notes: 'test'));
+    await tester.pumpAndSettle();
+
+    // Country level: national range and the population dropdown.
+    expect(find.textContaining('2009-01 to 2025-03'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('spatial_level_selector')));
+    await tester.tap(find.byKey(const Key('spatial_level_selector')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(I18n.t('spatialLevelAdmin1')).last);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('at province level (1993-01 to 2022-12)'), findsOneWidget);
+    expect(find.textContaining('Province population: registered population (DOPA)'), findsOneWidget);
+    expect(find.text('Climate data source'), findsNothing);
+
+    await tester.ensureVisible(find.text('Run integration'));
+    await tester.tap(find.text('Run integration'));
+    await tester.pumpAndSettle();
+    expect(submitted!.spatialLevel, 'admin1');
+    expect(submitted!.climateSource, 'open-meteo-era5');
+  });
 }

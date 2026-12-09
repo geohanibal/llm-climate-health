@@ -10,6 +10,7 @@ Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis)
 """
 
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 import requests
@@ -54,7 +55,8 @@ from app.services import cache
 from app.services.case_data import get_admin1_units
 from app.services.chat import process_chat
 from app.services.source_comparison import compare_sources
-from app.services.etl import run_integration
+from app.services.climate import admin1_climate_meta
+from app.services.etl import admin1_case_range, run_integration
 from app.services.llm import (
     explain_data_transformation,
     explain_pipeline,
@@ -99,6 +101,18 @@ def health():
     return {"status": "ok"}
 
 
+@lru_cache(maxsize=1)
+def _admin1_coverage() -> dict[str, list[str]]:
+    """Region name -> [first, last] month of its bundled province case file."""
+    coverage: dict[str, list[str]] = {}
+    for name, info in REGIONS.items():
+        if info.get("iso3") in REGIONAL_CASE_DATA_SOURCES:
+            span = admin1_case_range(info["iso3"])
+            if span:
+                coverage[name] = list(span)
+    return coverage
+
+
 @app.get("/api/options")
 def options():
     """Describe what this validation-scope demo currently supports, so the
@@ -119,6 +133,10 @@ def options():
                     region: list(span)
                     for region, span in DISEASE_REGION_COVERAGE.get(key, {}).items()
                 },
+                # Same, for the bundled province (Admin1) files, which cover a
+                # different window than the national series; only dengue has
+                # province data.
+                "admin1_coverage": _admin1_coverage() if key == "dengue" else {},
             }
             for key, meta in DISEASES.items()
         },
@@ -453,13 +471,17 @@ def _build_response(
     if req.spatial_level == "admin1":
         iso3 = REGIONS[req.region]["iso3"]
         reg_meta = REGIONAL_CASE_DATA_SOURCES[iso3]
+        climate_retrieved = admin1_climate_meta(iso3).get("retrieved_date")
+        climate_note = f" (bundled file, retrieved {climate_retrieved})" if climate_retrieved else " (bundled file)"
         sources = [
-            f"Climate data (one representative point per province): {CLIMATE_SOURCES['open-meteo-era5']['citation']}",
+            f"Climate data (one representative point per province){climate_note}: {CLIMATE_SOURCES['open-meteo-era5']['citation']}",
             f"Case counts: {reg_meta['case_source_label']} — {reg_meta['case_citation']}",
             f"Administrative boundaries: {reg_meta['boundary_source_label']} — {reg_meta['boundary_citation']}",
         ]
         if iso3 in REGIONAL_POPULATION_SOURCES:
-            sources.append(f"Province population: {REGIONAL_POPULATION_SOURCES[iso3]['citation']}")
+            pop_retrieved = REGIONAL_POPULATION_SOURCES[iso3].get("retrieved_date")
+            pop_note = f"; retrieved {pop_retrieved}" if pop_retrieved else ""
+            sources.append(f"Province population: {REGIONAL_POPULATION_SOURCES[iso3]['citation']}{pop_note}")
     else:
         sources = [
             climate_citation,

@@ -42,6 +42,7 @@ def analyze_data_coverage(
     resolution: str = "month",
     population_provided: bool = True,
     case_available_range: tuple[str, str] | None = None,
+    climate_available_range: tuple[str, str] | None = None,
 ) -> tuple[list[DataCoverage], str]:
     """Analyzes data completeness for each relevant column in the integrated
     table. Excludes lag-buffer periods by clamping strictly to the requested
@@ -171,6 +172,16 @@ def analyze_data_coverage(
                         reason = "gaps_inside_source"
                 else:
                     reason = "unknown"
+            elif category.startswith("climate_") and climate_available_range:
+                # Bundled climate files (Admin1 mode) have a known range, so a
+                # gap before or after it is explained, not "unknown".
+                cov_start, cov_end = climate_available_range
+                col_available_range = {"start": cov_start, "end": cov_end}
+                is_outside = any(
+                    rng.end < cov_start or rng.start > cov_end
+                    for rng in missing_ranges
+                )
+                reason = "outside_source_coverage" if is_outside else "gaps_inside_source"
             else:
                 reason = "unknown"
 

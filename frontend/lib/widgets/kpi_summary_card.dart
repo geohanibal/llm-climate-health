@@ -28,7 +28,28 @@ class KpiSummaryCard extends StatelessWidget {
     final precipList = [for (final r in data) if (r.precipitationSumMm != null) r.precipitationSumMm!];
 
     final totalCases = casesList.isEmpty ? null : casesList.reduce((a, b) => a + b);
-    final avgPop = popList.isEmpty ? null : popList.reduce((a, b) => a + b) / popList.length;
+
+    // Several provinces: a mean over all rows would average provinces of very
+    // different size, and summed rainfall would add up separate places. So
+    // population is the provinces' combined latest value, and rainfall is
+    // shown per province-period.
+    final provinces = {for (final r in data) if (r.admin1Pcode != null) r.admin1Pcode!};
+    final isMultiProvince = provinces.length > 1;
+    final periodCount = {for (final r in data) if (r.caseCount != null) r.period}.length;
+    final double? avgPop;
+    if (popList.isEmpty) {
+      avgPop = null;
+    } else if (isMultiProvince) {
+      final latestByProvince = <String, PeriodRecord>{};
+      for (final r in data) {
+        if (r.admin1Pcode == null || r.population == null) continue;
+        final prev = latestByProvince[r.admin1Pcode!];
+        if (prev == null || r.period.compareTo(prev.period) > 0) latestByProvince[r.admin1Pcode!] = r;
+      }
+      avgPop = latestByProvince.values.fold<double>(0, (sum, r) => sum + r.population!);
+    } else {
+      avgPop = popList.reduce((a, b) => a + b) / popList.length;
+    }
     final avgTemp = tempList.isEmpty ? null : tempList.reduce((a, b) => a + b) / tempList.length;
     final totalPrecip = precipList.isEmpty ? null : precipList.reduce((a, b) => a + b);
     final avgPrecip = precipList.isEmpty ? null : totalPrecip! / precipList.length;
@@ -51,7 +72,10 @@ class KpiSummaryCard extends StatelessWidget {
       builder: (context, constraints) {
         final isMobile = constraints.maxWidth < 600;
         final popSubtitle = avgPop != null
-            ? '${casesList.length} periods (Pop: ${NumberFormat.compact().format(avgPop)})'
+            ? (isMultiProvince
+                ? '${provinces.length} provinces, $periodCount periods '
+                    '(Pop: ${NumberFormat.compact().format(avgPop)})'
+                : '${casesList.length} periods (Pop: ${NumberFormat.compact().format(avgPop)})')
             : '${casesList.length} reported periods';
 
         final peakSubtitle = peakRecord != null && peakRecord.caseCount != null
@@ -85,9 +109,15 @@ class KpiSummaryCard extends StatelessWidget {
             ),
             _KpiTile(
               width: isMobile ? (constraints.maxWidth - 12) / 2 : (constraints.maxWidth - 36) / 4,
-              title: 'Total Rainfall',
-              value: totalPrecip != null ? '${totalPrecip.toStringAsFixed(0)} mm' : '—',
-              subtitle: avgPrecip != null ? 'Avg: ${avgPrecip.toStringAsFixed(1)} mm/period' : 'No precip data',
+              title: isMultiProvince ? 'Avg Rainfall' : 'Total Rainfall',
+              value: isMultiProvince
+                  ? (avgPrecip != null ? '${avgPrecip.toStringAsFixed(1)} mm' : '—')
+                  : (totalPrecip != null ? '${totalPrecip.toStringAsFixed(0)} mm' : '—'),
+              subtitle: avgPrecip == null
+                  ? 'No precip data'
+                  : (isMultiProvince
+                      ? 'per province and period'
+                      : 'Avg: ${avgPrecip.toStringAsFixed(1)} mm/period'),
               icon: Icons.water_drop_outlined,
               color: precipColor,
             ),

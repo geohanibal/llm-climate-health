@@ -136,6 +136,35 @@ void main() {
     expect(switchedSource, 'nasa-power');
   });
 
+  testWidgets('offers no alternative climate source for province results', (tester) async {
+    // Province mode only accepts the bundled ERA5 file; NASA POWER would be
+    // rejected by the backend, so the button must not appear.
+    const coverage = [
+      DataCoverage(
+        column: 'temperature_mean_c',
+        totalPeriods: 12,
+        periodsWithValue: 10,
+        missingCount: 2,
+        missingPercent: 16.7,
+        missingRanges: [MissingRange(start: '2023-01', end: '2023-02')],
+        reason: 'outside_source_coverage',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      wrap(
+        DataCoverageCard(
+          coverage: coverage,
+          currentClimateSource: 'open-meteo-era5',
+          onChangeClimateSource: (_) {},
+          isAdmin1: true,
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Alternative climate source'), findsNothing);
+  });
+
   testWidgets('renders neutrally when reason is not_provided_by_source', (tester) async {
     const coverage = [
       DataCoverage(

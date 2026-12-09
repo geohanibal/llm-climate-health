@@ -34,7 +34,7 @@ once real credentials are available (see that file's module docstring).
 | Method | Path                            | Purpose                                                        |
 |--------|---------------------------------|------------------------------------------------------------------|
 | GET    | `/api/health`                   | Liveness check                                                   |
-| GET    | `/api/options`                  | Diseases/regions/sources the frontend can offer                  |
+| GET    | `/api/options`                  | Diseases/regions/sources the frontend can offer; per disease also the national and province (`admin1_coverage`) data ranges |
 | GET    | `/api/admin1-units`             | Sorted Admin1 provinces available for a supported region (FR-28 / M2) |
 | POST   | `/api/parse-request`            | Free-text → best-effort request plan (prefill only, never runs)  |
 | POST   | `/api/integrate`                | Run the ETL pipeline for a JSON request (supports `lag_periods`) |

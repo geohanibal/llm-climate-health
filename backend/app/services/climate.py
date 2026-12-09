@@ -3,6 +3,7 @@
 Author: Sergi Koniashvili (LLM-Climate-Health, bachelor thesis)
 """
 
+import json
 import logging
 import time
 from datetime import date
@@ -353,6 +354,27 @@ def _read_climate_admin1_csv(path_str: str, mtime_ns: int) -> pd.DataFrame:
     df = pd.read_csv(path_str, dtype={"admin1_pcode": str, "admin1_name": str})
     df["month"] = pd.to_datetime(df["month"], format="%Y-%m-%d")
     return df
+
+
+@lru_cache(maxsize=16)
+def admin1_climate_meta(iso3: str) -> dict:
+    """Metadata of the bundled Admin1 climate file for `iso3` (period,
+    retrieval date, licence), as written by the build script; {} if absent."""
+    iso3_code = str(iso3 or "").strip().upper()
+    if len(iso3_code) != 3 or not iso3_code.isalpha():
+        return {}
+    path = DATA_DIR / f"climate_monthly_admin1_{iso3_code}.meta.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def admin1_climate_range(iso3: str) -> tuple[str, str] | None:
+    """(first, last) month "YYYY-MM" covered by the bundled Admin1 climate file."""
+    period = admin1_climate_meta(iso3).get("period") or {}
+    if not period.get("start") or not period.get("end"):
+        return None
+    return period["start"][:7], period["end"][:7]
 
 
 def load_climate_admin1(

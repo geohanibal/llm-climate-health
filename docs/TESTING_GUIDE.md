@@ -68,8 +68,8 @@ pytest -m "not network"       # fast, fully offline — what CI would run
 pytest                        # everything, including one live Open-Meteo call
 ```
 
-Expected result: `pytest -m "not network"` reports **227 passed, 1 deselected**; the full
-`pytest` run reports **228 passed** (the extra one is
+Expected result: `pytest -m "not network"` reports **271 passed, 1 deselected**; the full
+`pytest` run reports **272 passed** (the extra one is
 `test_integrate_end_to_end_dengue_thailand`, which needs internet access to
 reach the real Open-Meteo API — it's the only test in the suite that does).
 
@@ -82,7 +82,7 @@ flutter test
 flutter analyze
 ```
 
-Expected result: `flutter test` reports **88 passed**, `flutter
+Expected result: `flutter test` reports **101 passed**, `flutter
 analyze` reports no errors in application code.
 
 ### What's covered
@@ -278,6 +278,12 @@ curl -X POST "$BASE/api/integrate" \
 - **The coverage-window warning (§4.5) is advisory, not enforced** — the
   backend deliberately still runs an out-of-window query rather than
   rejecting it, so a user can still explore what data does exist.
+- **Population after the last source year is held constant** — months after
+  the last year of a population source keep that year's value (e.g. Thai
+  provinces in 2023 keep the 31 Dec 2022 value). The processing steps say so,
+  but the completeness card counts these months as present, not as a gap.
+- **CSV exports carry no attribution themselves** — sources and licences are
+  in the JSON export and the PDF report; a CSV shared alone loses them.
 - **One backend test needs internet access** —
   `test_integrate_end_to_end_dengue_thailand` is the only test that calls a
   real external API (Open-Meteo); everything else mocks its network calls.

@@ -232,6 +232,10 @@ class RequestFormCardState extends State<RequestFormCard> {
 
   bool get _canUseAdmin1 => _disease == 'dengue' && _admin1Regions.contains(_region);
 
+  /// Whether the request will run at province level; then climate and
+  /// population come from bundled province files, not from the dropdowns.
+  bool get _isAdmin1Mode => _canUseAdmin1 && _spatialMode != 'country';
+
   void _onDiseaseChanged(String disease) {
     setState(() {
       _disease = disease;
@@ -531,7 +535,8 @@ class RequestFormCardState extends State<RequestFormCard> {
         startDate: _startDate,
         endDate: _endDate,
         aggregation: _aggregation,
-        climateSource: _climateSource,
+        // Province mode always uses the bundled ERA5 file (backend rule).
+        climateSource: _isAdmin1Mode ? 'open-meteo-era5' : _climateSource,
         caseDataSource: _caseDataSource,
         populationSource: _populationSource,
         customSourceUrl:
@@ -554,7 +559,7 @@ class RequestFormCardState extends State<RequestFormCard> {
             _populationSource == 'custom_upload' ? _populationUploadBytes : null,
         populationUploadFileName:
             _populationSource == 'custom_upload' ? _populationUploadFileName : null,
-        spatialLevel: (_canUseAdmin1 && _spatialMode != 'country') ? 'admin1' : 'country',
+        spatialLevel: _isAdmin1Mode ? 'admin1' : 'country',
         admin1Codes: (_canUseAdmin1 && _spatialMode == 'admin1_selected')
             ? (_selectedAdmin1Codes.toList()..sort())
             : null,
@@ -610,13 +615,17 @@ class RequestFormCardState extends State<RequestFormCard> {
             _buildDailyDownscalingNotice(),
           ],
           const SizedBox(height: 16),
-          _buildClimateSourceDropdown(),
-          if (_climateSource == 'custom_upload') _buildClimateUploadPicker(),
-          const SizedBox(height: 16),
-          _buildPopulationSourceDropdown(),
-          if (_populationSource == 'worldbank_indicator') _buildPopulationIndicatorStatus(),
-          if (_populationSource == 'custom_url') _buildCustomPopulationUrlField(),
-          if (_populationSource == 'custom_upload') _buildPopulationUploadPicker(),
+          if (_isAdmin1Mode)
+            _buildAdmin1SourcesNotice()
+          else ...[
+            _buildClimateSourceDropdown(),
+            if (_climateSource == 'custom_upload') _buildClimateUploadPicker(),
+            const SizedBox(height: 16),
+            _buildPopulationSourceDropdown(),
+            if (_populationSource == 'worldbank_indicator') _buildPopulationIndicatorStatus(),
+            if (_populationSource == 'custom_url') _buildCustomPopulationUrlField(),
+            if (_populationSource == 'custom_upload') _buildPopulationUploadPicker(),
+          ],
           const SizedBox(height: 16),
           Text('Case-count data source', style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 4),
@@ -1104,6 +1113,33 @@ class RequestFormCardState extends State<RequestFormCard> {
     );
   }
 
+  /// In province mode the climate and population dropdowns do not apply:
+  /// the backend uses its bundled province files. Say so instead of showing
+  /// a choice that would be silently ignored.
+  Widget _buildAdmin1SourcesNotice() {
+    final hasProvincePopulation = _region == 'Thailand';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _statusChip(
+          icon: Icons.info_outline,
+          color: Colors.blueGrey,
+          text: 'Province climate: ERA5 via Open-Meteo, one representative point '
+              'per province (bundled file).',
+        ),
+        _statusChip(
+          icon: Icons.info_outline,
+          color: Colors.blueGrey,
+          text: hasProvincePopulation
+              ? 'Province population: registered population (DOPA) from the NSO '
+                  'Statistical Yearbook Thailand (bundled file).'
+              : 'No province population for $_region: population and incidence '
+                  'stay empty.',
+        ),
+      ],
+    );
+  }
+
   Widget _buildClimateSourceDropdown() {
     return DropdownButtonFormField<String>(
       initialValue: _climateSource,
@@ -1398,12 +1434,17 @@ class RequestFormCardState extends State<RequestFormCard> {
       );
     }
 
-    final coverage = widget.options.diseases[_disease]?.regionCoverage[_region];
+    // Province files cover a different window than the national series.
+    final diseaseInfo = widget.options.diseases[_disease];
+    final coverage = _isAdmin1Mode
+        ? diseaseInfo?.admin1Coverage[_region]
+        : diseaseInfo?.regionCoverage[_region];
+    final levelNote = _isAdmin1Mode ? ' at province level' : '';
     if (coverage != null && coverage.length == 2 && !_overlapsCoverage(coverage)) {
       return _statusChip(
         icon: Icons.warning_amber_outlined,
         color: Colors.orange[800]!,
-        text: '$_region has built-in $diseaseLabel data, but only for '
+        text: '$_region has built-in $diseaseLabel data$levelNote, but only for '
             '${coverage[0]} to ${coverage[1]} — your selected period does not '
             'overlap that, so you will get climate data with no case counts. '
             'Adjust the dates or pick a different region.',
@@ -1414,7 +1455,7 @@ class RequestFormCardState extends State<RequestFormCard> {
       icon: Icons.check_circle_outline,
       color: Colors.green[700]!,
       text: coverage != null && coverage.length == 2
-          ? '$_region has built-in $diseaseLabel data (${coverage[0]} to ${coverage[1]}).'
+          ? '$_region has built-in $diseaseLabel data$levelNote (${coverage[0]} to ${coverage[1]}).'
           : '$_region has built-in $diseaseLabel data.',
     );
   }

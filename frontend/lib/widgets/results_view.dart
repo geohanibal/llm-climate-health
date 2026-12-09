@@ -101,6 +101,7 @@ class ResultsView extends StatelessWidget {
             onSearchPopulationSources: onSearchPopulationSources,
             onAdjustDateRange: onAdjustDateRange,
             onChangeClimateSource: onChangeClimateSource,
+            isAdmin1: result.requestEcho['spatial_level'] == 'admin1',
           ),
         ],
         const SizedBox(height: 16),

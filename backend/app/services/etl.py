@@ -26,7 +26,12 @@ from app.services.case_data import (
     get_case_data_from_url,
     load_dengue_admin1,
 )
-from app.services.climate import OPEN_METEO_FIELDS, fetch_climate, load_climate_admin1
+from app.services.climate import (
+    OPEN_METEO_FIELDS,
+    admin1_climate_range,
+    fetch_climate,
+    load_climate_admin1,
+)
 from app.services.coverage import analyze_data_coverage
 from app.services.lags import (
     add_lagged_case_features,
@@ -126,7 +131,7 @@ def resolve_case_data(
     return df
 
 
-def _admin1_case_range(iso3: str) -> tuple[str, str] | None:
+def admin1_case_range(iso3: str) -> tuple[str, str] | None:
     """(first, last) month of the bundled Admin1 case file for `iso3`."""
     full = load_dengue_admin1(iso3, date(1900, 1, 1), date(2100, 12, 31))
     if full.empty:
@@ -352,7 +357,8 @@ def _run_admin1_integration(
         end_date=end,
         resolution=resolution,
         population_provided=population_provided,
-        case_available_range=_admin1_case_range(iso3),
+        case_available_range=admin1_case_range(iso3),
+        climate_available_range=admin1_climate_range(iso3),
     )
     steps.append(coverage_step)
 
