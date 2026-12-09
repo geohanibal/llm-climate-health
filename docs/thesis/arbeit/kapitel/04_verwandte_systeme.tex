@@ -56,6 +56,11 @@ Vorhersagemodelle und spielt die Vorhersagen nach DHIS2 zurück; sie lässt sich
 auch als eigenständiges Python-Paket nutzen.\footnote{\url{https://chap.dhis2.org/}
 (geprüft am 09.12.2026).} DHIS2 und Chap sind damit auf Gesundheitsbehörden
 ausgerichtet, die ihre eigenen Meldedaten in einem DHIS2-System führen.
+Lags legt das jeweilige Modell fest, etwa über einen Parameter für die Zahl
+der Lag-Perioden; vor der Auswertung prüft Chap die Daten auf fehlende Werte
+und unvollständige Zeitreihen.\footnote{\url{https://chap.dhis2.org/chap-modeling-platform/external_models/additional_configuration/}
+und \url{https://chap.dhis2.org/chap-modeling-platform/external_models/prepare_data/validate-data/}
+(geprüft am 09.12.2026).}
 
 \paragraph{DART.}
 DART (Dengue Advanced Readiness Tools) ist ein Vorhersagesystem für
@@ -77,6 +82,18 @@ müssen (Introduction). Fallzahlen verknüpft die Pipeline nicht selbst;
 epidemiologische Daten seien häufig nicht offen zugänglich, und Werkzeuge für
 Meldeverzögerungen oder fehlende Daten enthalte sie bislang nicht
 (Discussion).
+
+\paragraph{IDExtremes.}
+Ebenfalls vom Wellcome Trust gefördert wird IDExtremes (Förderjahr 2022), ein
+in Entwicklung befindliches Modellierungswerkzeug, das aus beobachteten und
+vorhergesagten hydrometeorologischen Indikatoren die Wahrscheinlichkeit eines
+Ausbruchs etwa von Dengue, Malaria oder Cholera mehrere Monate im Voraus
+schätzen soll; geplant sind unter anderem ein Gesundheitsdienst für den
+Wetterdienst von Barbados und ein Klimadienst für das brasilianische
+Gesundheitsministerium.\footnote{\url{https://wellcome.org/research-funding/funding-portfolio/funded-grants/idextremes-modelling-tool-predict-probability}
+(geprüft am 09.12.2026).} Wie Chap zielt es auf Vorhersage, nicht auf die
+Bereitstellung einer Analysetabelle, und fehlt deshalb in
+Tabelle~\ref{tab:vergleich}.
 
 \section{Vergleich und Abgrenzung}
 
@@ -103,17 +120,19 @@ Fallzahlen bereitstellen & ja & -- & eigene\textsuperscript{a} & -- & ja \\
 Klimadaten bereitstellen & -- & ja & ja & ja & ja \\
 Fälle und Klima zu einer Tabelle verknüpfen & -- & -- & ja & -- & ja \\
 Subnationale Einheiten (FR-28) & ja & ja & ja & ja & ja \\
-Flächen-/bevölkerungsgewichtete Aggregation & -- & -- & ? & ja & -- \\
-Lag-Variablen (FR-23) & -- & -- & ? & -- & ja \\
-Lücken erkennen und begründen (FR-26) & -- & -- & ? & -- & ja \\
-Herkunftsangaben zu den Daten (FR-25) & ja & ? & ? & ja\textsuperscript{b} & ja \\
+Flächen-/bevölkerungsgewichtete Aggregation & -- & -- & k.\,A. & ja & -- \\
+Lag-Variablen (FR-23) & -- & -- & Modell\textsuperscript{c} & -- & ja \\
+Lücken erkennen und begründen (FR-26) & -- & -- & teilw.\textsuperscript{d} & -- & ja \\
+Herkunftsangaben zu den Daten (FR-25) & ja & k.\,A. & k.\,A. & ja\textsuperscript{b} & ja \\
 Bedienung ohne Programmierung (FR-01) & ja & ja & ja & -- & ja \\
 Ohne eigene Infrastruktur nutzbar & ja & ja & -- & -- & ja \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\footnotesize ? = in den geprüften Quellen nicht beschrieben.
+\footnotesize k.\,A. = keine Angabe in den geprüften Quellen (Stand 09.12.2026).
 \textsuperscript{a}\,Meldedaten der jeweiligen Gesundheitsbehörde im eigenen DHIS2-System.
 \textsuperscript{b}\,Metadaten in den netCDF-Dateien (Methods).
+\textsuperscript{c}\,Lags werden im jeweiligen Vorhersagemodell konfiguriert (Parameter \texttt{n\_lag\_periods}), nicht als Spalten der Daten erzeugt.
+\textsuperscript{d}\,\texttt{chap validate} meldet fehlende Werte und unvollständige Zeitreihen, ohne Ursache anzugeben.
 \end{table}
