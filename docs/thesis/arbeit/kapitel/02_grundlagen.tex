@@ -10,25 +10,24 @@
 Das hier entwickelte System unterstützt drei Krankheiten: Dengue, Malaria und
 Cholera. Alle drei gelten als klimasensitiv, der Einfluss des Klimas wirkt aber
 über unterschiedliche Wege. Dengue und Malaria werden von Stechmücken
-übertragen. Für Malaria halten \textcite{nissan2021} fest:
-\enquote{Malaria has always been understood as a climate-sensitive disease, with
-transmission historically associated with summer months in temperate zones and
-humid lowlands in tropical regions} (S.~2). Innerhalb eines mittleren
-Temperaturbereichs begünstigen wärmere Bedingungen die Übertragung, weil sie
-sowohl die Entwicklung des Parasiten als auch die Mückenpopulation beeinflussen;
-unterhalb dieses Bereichs überleben die Mücken nicht lange genug, oberhalb
-werden tödliche Temperaturgrenzen erreicht (S.~5). Für Dengue in Thailand finden
-\textcite{suttirat2026} einen vergleichbaren Schwellenwerteffekt: Liegt die
-Minimumtemperatur des Vormonats unter etwa 21\,°C, sinkt das Risiko, oberhalb
-von etwa 32\,°C Maximumtemperatur drei Monate zuvor steigt es deutlich an
-(S.~12). Cholera wird dagegen nicht von einem Vektor übertragen, sondern über
-Wasser. \textcite{usmani2021} beschreiben den Zusammenhang so:
-\enquote{Climate variables influence the occurrence, growth, and distribution of
-Vibrio cholerae in the aquatic environment. Together with socio-economic
-factors, these variables affect the incidence and intensity of cholera
-outbreaks} (S.~1). Als Auslöser einer Epidemie gilt eine plötzlich ungewöhnlich
-hohe Lufttemperatur, gefolgt von starkem Niederschlag, in Regionen mit
-unzureichender oder beschädigter Wasser- und Sanitärinfrastruktur (S.~2).
+übertragen. Malaria wird seit jeher als klimasensitive Krankheit verstanden;
+ihre Übertragung wurde historisch mit den Sommermonaten gemäßigter Zonen und mit
+feuchten Tiefländern der Tropen verbunden \parencite[S.~2]{nissan2021}.
+Innerhalb eines mittleren Temperaturbereichs begünstigen wärmere Bedingungen die
+Übertragung, weil sie sowohl die Entwicklung des Parasiten als auch die
+Mückenpopulation beeinflussen; unterhalb dieses Bereichs überleben die Mücken
+nicht lange genug, oberhalb werden tödliche Temperaturgrenzen erreicht (ebd.,
+S.~5). Für Dengue in Thailand finden \textcite{suttirat2026} einen vergleichbaren
+Schwellenwerteffekt: Liegt die Minimumtemperatur des Vormonats unter etwa
+21\,°C, sinkt das Risiko, oberhalb von etwa 32\,°C Maximumtemperatur drei Monate
+zuvor steigt es deutlich an (S.~12). Cholera wird dagegen nicht von einem Vektor
+übertragen, sondern über Wasser. Klimavariablen beeinflussen Vorkommen, Wachstum
+und Verbreitung des Erregers \textit{Vibrio cholerae} in Gewässern und
+bestimmen zusammen mit sozioökonomischen Faktoren Häufigkeit und Stärke von
+Ausbrüchen \parencite[S.~1]{usmani2021}. Als Auslöser einer Epidemie gilt eine
+plötzlich ungewöhnlich hohe Lufttemperatur, gefolgt von starkem Niederschlag, in
+Regionen mit unzureichender oder beschädigter Wasser- und Sanitärinfrastruktur
+(ebd., S.~2).
 
 Für die Datenaufbereitung sind drei Eigenschaften dieser Zusammenhänge
 wesentlich. Erstens wirkt das Klima zeitverzögert. \textcite{lowe2021} schreiben
@@ -37,18 +36,16 @@ dengue transmission is complex, non-linear, and often delayed by several weeks
 to months} (S.~e211). In Brasilien stieg das Risiko null bis drei Monate nach
 extrem feuchten Bedingungen und drei bis fünf Monate nach Dürre (S.~e216);
 Suttirat et al.\ verwenden deshalb Lags von einem bis drei Monaten für alle
-Klimavariablen (S.~7). Für Malaria gilt dasselbe: \enquote{Lag relationships
-exist between temperature, humidity, rainfall and their individual and combined
-effect on malaria transmission} \parencite[S.~6]{nissan2021}. Zweitens genügt
-eine mittlere Temperatur oft nicht. Tagesmittelwerte bilden die
+Klimavariablen (S.~7). Auch bei Malaria wirken Temperatur, Luftfeuchte und
+Niederschlag einzeln und gemeinsam zeitverzögert \parencite[S.~6]{nissan2021}.
+Zweitens genügt eine mittlere Temperatur oft nicht. Tagesmittelwerte bilden die
 Tagesschwankungen der Temperatur nicht ab, die die Übertragung von Malaria
-beeinflussen \parencite[S.~5]{nissan2021}, und die Schwellenwerte bei Suttirat
-et al.\ betreffen getrennt die Minimum- und die Maximumtemperatur (S.~12).
-Drittens hängt der Zusammenhang vom Ort ab. Welche Variable die Übertragung
-antreibt, muss \enquote{at any particular locality} geklärt werden
-\parencite[S.~6]{nissan2021}; Klimainformation ist nur nützlich, wenn sie
-\enquote{at the appropriate timescale and spatial resolution} bereitgestellt
-wird (S.~11).
+beeinflussen (ebd., S.~5), und die Schwellenwerte bei Suttirat et al.\ betreffen
+getrennt die Minimum- und die Maximumtemperatur (S.~12). Drittens hängt der
+Zusammenhang vom Ort ab: Welche Variable die Übertragung antreibt, muss für jeden
+Ort eigens geklärt werden, und Klimainformation nützt nur, wenn sie in der
+passenden zeitlichen und räumlichen Auflösung vorliegt
+\parencite[S.~6, 11]{nissan2021}.
 
 Diese drei Eigenschaften bestimmen, wie ein Datensatz für die Modellierung
 aufgebaut sein muss: mit zeitverzögerten Klimavariablen, mit Tmin und Tmax als
