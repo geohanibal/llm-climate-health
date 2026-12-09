@@ -235,7 +235,8 @@ unterscheiden für LLMs zwischen Abweichungen von überprüfbaren Fakten
 Widersprüchen innerhalb der Antwort (\emph{faithfulness}). Da überzeugend
 formulierte Antworten das Erkennen solcher Fehler erschweren (ebd.,
 Abschn.~1), darf die Ausgabe eines LLM in einem Datenwerkzeug nicht ungeprüft
-übernommen werden. Das System lässt das Modell deshalb nur Werte aus fest
-vorgegebenen Listen wählen und prüft jede Antwort, bevor sie verwendet wird;
+übernommen werden. Das System lässt das Modell deshalb bei der Übersetzung
+von Anfragen nur Werte aus fest vorgegebenen Listen wählen und prüft jede
+solche Antwort, bevor sie verwendet wird;
 die Daten selbst berechnet es ohne LLM. Die Umsetzung beschreiben
 Kapitel~\ref{kap:konzept} und~\ref{kap:implementierung}.
