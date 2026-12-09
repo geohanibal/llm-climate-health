@@ -59,9 +59,104 @@ underutilized by the public health community} (S.~11).
 
 \section{Datenquellen}\label{sec:datenquellen}
 
-\todo{Fallzahlen (OpenDengue, WHO GHO), Klima (Reanalyse, ERA5 über Open-Meteo),
-Bevölkerung (Weltbank, UN WPP, DOPA über NSO); unterschiedliche zeitliche und
-räumliche Auflösungen}
+Wer den Zusammenhang zwischen Klima und Krankheit untersuchen will, braucht
+mindestens drei Arten von Daten: Fallzahlen, Klimavariablen und, um Fallzahlen
+in eine Inzidenz pro 100\,000 Einwohner umzurechnen, die Bevölkerung. Diese
+Daten stammen aus unterschiedlichen Einrichtungen und liegen in
+unterschiedlicher zeitlicher und räumlicher Auflösung, in unterschiedlichen
+Formaten und unter unterschiedlichen Lizenzen vor. Dieser Abschnitt stellt die
+Quellen vor, die das hier entwickelte System nutzt.
+
+\paragraph{Fallzahlen.}
+Für Dengue verwendet das System OpenDengue. Die Datenbank sammelt öffentlich
+verfügbare Dengue-Fallzahlen; Version~1.2 umfasst über 56~Millionen Fälle aus
+102~Ländern zwischen 1924 und 2023, zu mehr als 95\,\% von
+Gesundheitsministerien, und 99,8\,\% der Einträge haben eine wöchentliche oder
+monatliche Auflösung; für 40~Länder liegen auch subnationale Daten vor
+\parencite[S.~1, 8]{clarke2024}. Die Autoren begründen den Aufbau damit, dass
+\enquote{no repository has been able to combine global coverage, public
+availability, machine readable accessible formats at high spatial-temporal
+resolution and sustained updates over long time periods} (ebd., S.~2).
+OpenDengue bietet drei Auszüge an: die beste nationale Reihe sowie je einen
+Auszug mit maximaler zeitlicher und maximaler räumlicher Auflösung (ebd.,
+S.~5, 7). Die Einträge verschiedener räumlicher Ebenen werden dabei nicht
+aneinander angeglichen; die Summe der Provinzen kann also vom nationalen Wert
+abweichen (ebd., S.~5). Die Variable \texttt{dengue\_total} zählt alle
+Schweregrade und Bestätigungsarten (ebd.). Darin unterscheidet sie sich von
+\textcite{suttirat2026}, die ausschließlich Fälle von hämorrhagischem
+Dengue-Fieber (DHF) des thailändischen Bureau of Epidemiology verwenden (S.~5).
+Für Malaria und Cholera greift das System auf das Global Health Observatory
+(GHO) der WHO zurück.\footnote{\url{https://www.who.int/data/gho}; Zugriff
+über die GHO-OData-Schnittstelle.} Beide Reihen sind nur jährlich und auf
+Länderebene verfügbar: Bei Malaria handelt es sich um modellierte Schätzungen
+der Fallzahl, bei Cholera um gemeldete Fälle, die nur lückenhaft vorliegen.
+Einen Dengue-Indikator bietet das GHO nicht an.
+
+\paragraph{Klimadaten.}
+Klimavariablen können von Messstationen stammen oder als Rasterdaten
+vorliegen, die eine Fläche lückenlos abdecken. Eine verbreitete Form solcher
+Rasterdaten sind Reanalysen, die Beobachtungen mit einem numerischen
+Wettermodell zu konsistenten Zeitreihen verbinden; die bekannteste ist ERA5
+des European Centre for Medium-Range Weather Forecasts (ECMWF)
+\todo{Hersbach et al.\ 2020 prüfen und in literatur.bib aufnehmen}. Das System
+bezieht ERA5-Werte über die Archiv-Schnittstelle von Open-Meteo, die für einen
+Koordinatenpunkt tägliche Zeitreihen liefert;\footnote{\url{https://open-meteo.com};
+Daten unter CC~BY~4.0, ERA5 unter der Copernicus-Lizenz (geprüft am
+01.11.2026).} als Alternative steht NASA POWER zur
+Verfügung.\footnote{\url{https://power.larc.nasa.gov} (geprüft am 01.11.2026).}
+Die Musterpublikationen verwenden andere Produkte: \textcite{suttirat2026}
+nutzen den monatlichen Rasterdatensatz TerraClimate mit etwa 4\,km Auflösung
+und mitteln ihn auf Provinzebene, ohne die Gewichtung anzugeben (S.~5). Schon
+die Wahl des Klimaprodukts und der Weg vom Raster zur Verwaltungseinheit sind
+also Entscheidungen, die das Ergebnis beeinflussen können.
+
+\paragraph{Bevölkerung.}
+Die Bevölkerung wird als Nenner der Inzidenz benötigt. Auf Länderebene nutzt
+das System die jährlichen Werte der Weltbank (Indikator
+\texttt{SP.POP.TOTL})\footnote{\url{https://data.worldbank.org/indicator/SP.POP.TOTL};
+CC~BY~4.0 (geprüft am 01.11.2026).} und alternativ die World Population
+Prospects der Vereinten Nationen.\footnote{\url{https://population.un.org/wpp};
+Ausgabe 2024, CC~BY~3.0~IGO (geprüft am 01.11.2026).} Für die Provinzen
+Thailands verwenden \textcite{suttirat2026} die Registerbevölkerung des Bureau
+of Registration Administration (S.~5), das zum Department of Provincial
+Administration (DOPA) gehört. Dieselben Registerzahlen veröffentlicht
+das National Statistical Office in seinem Statistischen Jahrbuch; daraus
+übernimmt das System die Provinzbevölkerung.\footnote{\url{https://www.nso.go.th};
+das Registerportal selbst war aus Deutschland nicht erreichbar (geprüft am
+07.12.2026).} Bevölkerungszahlen liegen in allen Fällen nur jährlich vor und
+müssen für monatliche Fallzahlen auf Monate übertragen werden.
+
+\paragraph{Unterschiedliche Auflösungen.}
+Tabelle~\ref{tab:quellen} fasst die Quellen zusammen. Keine zwei von ihnen
+passen ohne Weiteres zusammen: Klimawerte liegen täglich für einen Punkt oder
+eine Rasterzelle vor, Fallzahlen monatlich oder jährlich für ein Land oder
+eine Provinz, Bevölkerungszahlen jährlich. Bevor sie in einer Tabelle
+zusammengeführt werden können, müssen sie auf eine gemeinsame zeitliche und
+räumliche Einheit gebracht werden. Dieser Schritt ist Gegenstand des nächsten
+Abschnitts.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Vom System genutzte Datenquellen und ihre Auflösung}\label{tab:quellen}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Datenart & Quelle & Zeit & Raum & Lizenz \\
+\midrule
+Dengue-Fälle & OpenDengue & Woche/Monat & Land, Provinz & CC BY 4.0\textsuperscript{a} \\
+Malaria-Fälle & WHO GHO (modelliert) & Jahr & Land & WHO-Bedingungen \\
+Cholera-Fälle & WHO GHO (gemeldet) & Jahr & Land & WHO-Bedingungen \\
+Klima & ERA5 über Open-Meteo & Tag & Punkt & CC BY 4.0 / Copernicus \\
+Klima & NASA POWER & Tag & Punkt & keine genannt \\
+Bevölkerung & Weltbank / UN WPP & Jahr & Land & CC BY 4.0 / 3.0 IGO \\
+Bevölkerung & DOPA über NSO & Jahr & Provinz (TH) & nicht angegeben \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize\textsuperscript{a}\,Version~1.3; frühere Versionen CC~BY-SA
+\parencite[S.~12]{clarke2024}.
+\end{table}
 
 \section{ETL}\label{sec:etl}
 
