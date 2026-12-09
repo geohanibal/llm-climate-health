@@ -35,9 +35,12 @@ Entscheidungsträger in Afrika.\footnote{\url{https://iri.columbia.edu/resources
 (geprüft am 09.12.2026).} Für die Gesundheitsinformationsplattform DHIS2
 (Abschnitt~\ref{sec:plattformen}) gibt es die \emph{Climate App}, mit der sich
 globale Klimadatensätze über Google Earth Engine ohne Programmierung
-importieren lassen, sowie die quelloffenen \emph{Climate Tools} für eigene
-Datenpipelines.\footnote{\url{https://dhis2.org/climate/} (geprüft am
-09.12.2026).} Solche Dienste liefern Klimadaten; die Fallzahlen kommen aus
+importieren lassen, sowie die quelloffenen \emph{Climate Tools}, eine Python-Umgebung mit
+Jupyter-Notebooks für eigene Datenpipelines.\footnote{\url{https://dhis2.org/climate/}
+und \url{https://climate-tools.dhis2.org/} (geprüft am 09.12.2026).} Deren
+Anleitungen zeigen unter anderem, wie Rasterwerte bevölkerungsgewichtet auf
+Verwaltungseinheiten gemittelt werden.\footnote{\url{https://climate-tools.dhis2.org/guides/aggregation/population-weighting}
+(geprüft am 09.12.2026).} Solche Dienste liefern Klimadaten; die Fallzahlen kommen aus
 einem anderen System.
 
 \section{Plattformen zur Integration und Vorhersage}\label{sec:plattformen}
@@ -98,13 +101,14 @@ Tabelle~\ref{tab:vergleich}.
 \section{Vergleich und Abgrenzung}
 
 Tabelle~\ref{tab:vergleich} stellt die Systeme einigen Anforderungen aus
-Kapitel~\ref{kap:anforderungen} gegenüber. Die DART-Pipeline löst die
-räumliche Aggregation von Klimadaten gründlicher als das hier entwickelte
-System, das je Provinz nur einen repräsentativen Punkt abfragt; DHIS2 und Chap
+Kapitel~\ref{kap:anforderungen} gegenüber. Die DART-Pipeline und die DHIS2
+Climate Tools lösen die räumliche Aggregation von Klimadaten gründlicher als
+das hier entwickelte System, das je Provinz nur einen repräsentativen Punkt
+abfragt; DHIS2 und Chap
 gehen mit Vorhersagemodellen deutlich weiter. Keines der betrachteten Systeme
 verbindet jedoch öffentliche Fallzahlen und Klimadaten zu einer Analysetabelle
 mit Lags, Lückenkennzeichnung und Herkunftsangaben, die ohne
-Programmierkenntnisse und ohne eigene Infrastruktur über eine
+Programmierkenntnisse und ohne eigene Installation im Browser über eine
 natürlichsprachliche Anfrage erzeugt werden kann. Diese Lücke adressiert die
 vorliegende Arbeit.
 
@@ -112,27 +116,34 @@ vorliegende Arbeit.
 \centering
 \small
 \caption{Vergleich mit verwandten Systemen (Angaben nach den genannten Quellen)}\label{tab:vergleich}
-\begin{tabular}{@{}p{5.6cm}ccccc@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}ccccc@{}}
 \toprule
  & \rotatebox{90}{OpenDengue} & \rotatebox{90}{ENACTS} & \rotatebox{90}{DHIS2 + Chap} & \rotatebox{90}{DART-Pipeline} & \rotatebox{90}{dieses System} \\
 \midrule
 Fallzahlen bereitstellen & ja & -- & eigene\textsuperscript{a} & -- & ja \\
 Klimadaten bereitstellen & -- & ja & ja & ja & ja \\
 Fälle und Klima zu einer Tabelle verknüpfen & -- & -- & ja & -- & ja \\
-Subnationale Einheiten (FR-28) & ja & ja & ja & ja & ja \\
-Flächen-/bevölkerungsgewichtete Aggregation & -- & -- & k.\,A. & ja & -- \\
+Subnationale Einheiten (FR-28) & ja & ja & ja & ja & teilw.\textsuperscript{h} \\
+Flächen- oder bevölkerungsgewichtete Aggregation & -- & k.\,A. & ja\textsuperscript{e} & ja & -- \\
 Lag-Variablen (FR-23) & -- & -- & Modell\textsuperscript{c} & -- & ja \\
 Lücken erkennen und begründen (FR-26) & -- & -- & teilw.\textsuperscript{d} & -- & ja \\
-Herkunftsangaben zu den Daten (FR-25) & ja & k.\,A. & k.\,A. & ja\textsuperscript{b} & ja \\
-Bedienung ohne Programmierung (FR-01) & ja & ja & ja & -- & ja \\
-Ohne eigene Infrastruktur nutzbar & ja & ja & -- & -- & ja \\
+Herkunftsangaben zu den Daten (FR-25) & ja & k.\,A. & geplant\textsuperscript{f} & ja\textsuperscript{b} & ja \\
+Bedienung ohne Programmierung (FR-01) & ja & ja & teilw.\textsuperscript{g} & -- & ja \\
+Im Browser ohne eigene Installation nutzbar & ja & ja & --\textsuperscript{a} & -- & ja\textsuperscript{i} \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\footnotesize k.\,A. = keine Angabe in den geprüften Quellen (Stand 09.12.2026).
-\textsuperscript{a}\,Meldedaten der jeweiligen Gesundheitsbehörde im eigenen DHIS2-System.
-\textsuperscript{b}\,Metadaten in den netCDF-Dateien (Methods).
-\textsuperscript{c}\,Lags werden im jeweiligen Vorhersagemodell konfiguriert (Parameter \texttt{n\_lag\_periods}), nicht als Spalten der Daten erzeugt.
-\textsuperscript{d}\,\texttt{chap validate} meldet fehlende Werte und unvollständige Zeitreihen, ohne Ursache anzugeben.
+\begin{minipage}{0.92\linewidth}\footnotesize\raggedright
+k.\,A. = keine Angabe in den geprüften Quellen (Stand 09.12.2026).\\
+\textsuperscript{a}\,Setzt ein eigenes DHIS2-System voraus; Fallzahlen sind dessen Meldedaten der jeweiligen Gesundheitsbehörde.\\
+\textsuperscript{b}\,Metadaten in den netCDF-Dateien (Methods).\\
+\textsuperscript{c}\,Lags werden im jeweiligen Vorhersagemodell konfiguriert (Parameter \texttt{n\_lag\_periods}), nicht als Spalten der Daten erzeugt.\\
+\textsuperscript{d}\,\texttt{chap validate} meldet fehlende Werte und unvollständige Zeitreihen, ohne Ursache anzugeben.\\
+\textsuperscript{e}\,Bevölkerungsgewichtet in den Climate Tools (Python); für die Climate App ist das Verfahren nicht angegeben.\\
+\textsuperscript{f}\,Das Dateiformat sieht ein Feld \texttt{chap.provenance} (Herkunft, Lizenz, Abrufzeit) vor, das laut Dokumentation noch nicht gespeichert wird (\url{https://chap.dhis2.org/chap-modeling-platform/webapi/dataset-files/}).\\
+\textsuperscript{g}\,Climate App und Modeling App sind Oberflächen in DHIS2; Climate Tools, \texttt{chap validate} und die Modellkonfiguration (c, d, e) erfordern Python bzw.\ die Kommandozeile.\\
+\textsuperscript{h}\,Fälle und Klima für vier Länder, Bevölkerung nur für Thailand (Kapitel~\ref{kap:anforderungen}).\\
+\textsuperscript{i}\,Öffentlich betriebene Instanz; ein eigener Betrieb ist als einzelner Container möglich (NFR-02).
+\end{minipage}
 \end{table}

@@ -751,3 +751,4 @@ check correctness by comparing both tables. Protocol:
 - `docs/requirements/anforderungskatalog.tex` — requirements catalogue (DE/EN)
 - `docs/thesis/RECOMMENDATIONS.md` — prioritised to-do list (code + thesis)
 - `docs/thesis/evaluation_protocol_CS1.md` — CS1 test protocol
+| 2026-12-09 | DHIS2 Climate Tools + Chap re-checked (Gemini review). climate-tools.dhis2.org/guides/aggregation/population-weighting: population-weighted mean documented ("Weighted Average = sum(Variable x Population) / sum Population"); org-unit-aggregation guide uses unweighted mean (how=mean); area weighting NOT found. Climate Tools = "open-source, collaborative Python toolkit" (Jupyter). chap.dhis2.org/chap-modeling-platform/webapi/dataset-files/: field chap.provenance (origin, licence, retrieval time) "is checked but not stored yet". Climate App aggregation method not stated (docs page 404). |
