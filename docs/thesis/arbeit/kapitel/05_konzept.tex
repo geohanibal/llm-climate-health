@@ -1,4 +1,262 @@
 % Kapitel: Konzept und Architektur
 \chapter{Konzept und Architektur}\label{kap:konzept}
 
-\todo{Kapitel noch nicht geschrieben}
+Dieses Kapitel beschreibt, wie das System die Anforderungen aus
+Kapitel~\ref{kap:anforderungen} grundsätzlich umsetzt: nach welchen
+Leitideen es entworfen ist, aus welchen Komponenten es besteht, welche Rolle
+das Sprachmodell darin spielt und in welchen Schritten aus einer Anfrage ein
+Datensatz entsteht. Wie die einzelnen Schritte programmiert sind, zeigt
+Kapitel~\ref{kap:implementierung}.
+
+\section{Leitideen}\label{sec:leitideen}
+
+Vier Leitideen bestimmen den Entwurf.
+
+\paragraph{Daten werden berechnet, nicht erzeugt.} Das Sprachmodell
+übersetzt Anfragen und erklärt Ergebnisse, berechnet aber keinen einzigen
+Wert im Datensatz. Fallzahlen, Klimawerte, Bevölkerung, Lags und Inzidenz
+entstehen ausschließlich durch deterministischen Programmcode aus den
+Quelldaten. Damit kann eine Halluzination des Modells
+(Abschnitt~\ref{sec:llm}) zwar eine Anfrage falsch verstehen, aber keine
+Zahl verfälschen, und dieselbe Anfrage liefert stets dieselben Daten.
+
+\paragraph{Jeder Schritt ist nachvollziehbar.} Das System protokolliert
+jeden Verarbeitungsschritt in einfacher Sprache und gibt ihn zusammen mit
+Quellen, Lizenzen und Softwareversion aus (FR-25). Damit erfüllt es die
+Forderung nach nachvollziehbarer Herkunft \parencite[S.~2]{clarke2024} und
+nach Angaben zu Herkunft und Nutzungsbedingungen
+\parencite[R1.1, R1.2]{wilkinson2016}.
+
+\paragraph{Lücken bleiben sichtbar.} Fehlen Werte, bleibt die Zelle leer und
+das System nennt Umfang und Grund der Lücke (FR-26). Es füllt Fallzahlen
+nicht stillschweigend auf, weil eine geschätzte Fallzahl in einer späteren
+Analyse nicht mehr von einer gemeldeten zu unterscheiden wäre.
+
+\paragraph{Keine eigene Infrastruktur.} Forschende sollen das System im
+Browser nutzen können, ohne Software zu installieren oder Server zu
+betreiben (FR-01). Das gesamte System läuft deshalb als eine Webanwendung in
+einem einzigen Container.
+
+\section{Gesamtarchitektur}\label{sec:architektur}
+
+Abbildung~\ref{fig:architektur} zeigt die Komponenten. Das System besteht
+aus drei Schichten.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=4pt},
+  svc/.style={box, fill=gray!8, text width=2.55cm},
+  ext/.style={box, dashed, text width=3.1cm},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  node distance=4mm and 4mm]
+
+  % Frontend
+  \node[box, text width=11.6cm, fill=gray!15] (fe)
+    {\textbf{Web-Oberfläche} (Flutter Web, im Browser)\\
+     Anfrageformular und Freitext, Tabelle, Diagramm, Karte, Lücken- und
+     Herkunftsanzeige, Export (CSV, JSON, PDF)};
+
+  % Backend services
+  \node[svc, below=17mm of fe.south west, anchor=north west] (api)
+    {\textbf{API-Schicht}\\Anfragen prüfen, Ergebnisse zwischenspeichern};
+  \node[svc, right=of api] (etl) {\textbf{ETL-Kern}\\Extract, Transform, Load};
+  \node[svc, right=of etl] (qual) {\textbf{Prüfdienste}\\Lücken, Statistik, Quellenvergleich};
+  \node[svc, right=of qual] (llm) {\textbf{LLM-Dienst}\\Übersetzen, Erklären};
+
+  \node[svc, below=6mm of etl, text width=5.5cm, xshift=1.5cm] (data)
+    {\textbf{Gebündelte Daten}\\Fallzahlen, Provinzdaten mit Metadaten};
+
+  \begin{scope}[on background layer]
+    \node[draw, rounded corners=3pt, fill=gray!3, inner sep=5pt,
+          fit=(api)(etl)(qual)(llm)(data),
+          label={[anchor=south west, font=\small\bfseries]north west:Backend (Python, FastAPI) -- ein Container}] (be) {};
+  \end{scope}
+
+  % External
+  \node[ext, below=8mm of be.south west, anchor=north west] (cases)
+    {Fallzahlen: WHO GHO, HDX, eigene Dateien};
+  \node[ext, right=of cases] (clim) {Klima: Open-Meteo (ERA5), NASA POWER};
+  \node[ext, right=of clim] (pop) {Bevölkerung: Weltbank, UN WPP};
+  \node[ext, right=of pop, text width=2.4cm] (gem) {Sprachmodell (Gemini)};
+
+  % Arrows
+  \draw[arr, <->] ([xshift=25mm]fe.south) -- node[right, font=\footnotesize]{HTTP / JSON} ([xshift=25mm]fe.south |- be.north);
+  \draw[arr] (api) -- (etl);
+  \draw[arr] (etl) -- (qual);
+  \draw[arr] (etl.south |- data.north) -- (etl.south);
+  \draw[arr, dashed] (cases.north) -- (cases.north |- be.south);
+  \draw[arr, dashed] (clim.north) -- (clim.north |- be.south);
+  \draw[arr, dashed] (pop.north) -- (pop.north |- be.south);
+  \draw[arr, dashed, <->] (gem.north) -- (gem.north |- be.south);
+\end{tikzpicture}
+\caption{Komponenten des Systems; gestrichelt: externe Dienste}\label{fig:architektur}
+\end{figure}
+
+\paragraph{Web-Oberfläche.} Die Oberfläche läuft vollständig im Browser.
+Forschende stellen ihre Anfrage entweder über ein Formular (Krankheit, Land,
+Zeitraum, Variablen, Lags, Provinzen) oder als Freitext, den das System in
+dieselben Formularfelder übersetzt. Das Ergebnis erscheint als Tabelle mit
+Diagramm, Lückenanzeige und Herkunftsangaben und lässt sich als CSV, JSON oder
+PDF herunterladen (FR-25).
+
+\paragraph{Backend.} Das Backend nimmt die Anfrage entgegen, prüft sie und
+führt die Datenintegration aus. Es gliedert sich in vier Dienste: Die
+\emph{API-Schicht} prüft jede Anfrage gegen die unterstützten Werte und
+speichert Ergebnisse für kurze Zeit zwischen, damit eine wiederholte Anfrage
+die externen Dienste nicht erneut belastet. Der \emph{ETL-Kern} lädt und
+harmonisiert die Daten (Abschnitt~\ref{sec:etl-ablauf}). Die
+\emph{Prüfdienste} erkennen Lücken (FR-26), berechnen explorative
+Korrelationen (FR-19) und vergleichen zwei Quellen (FR-27). Der
+\emph{LLM-Dienst} kapselt alle Aufrufe des Sprachmodells
+(Abschnitt~\ref{sec:llm-rolle}).
+
+\paragraph{Datenquellen.} Die Quellen aus Abschnitt~\ref{sec:datenquellen}
+werden auf zwei Wegen eingebunden. Auf Länderebene fragt das System Klima-
+und Bevölkerungsdaten bei jeder Anfrage live bei den externen Diensten ab.
+Für die Provinzebene (FR-28) wären dagegen je Anfrage Dutzende Abfragen
+nötig, eine je Provinz. Diese Daten werden deshalb einmalig durch
+Vorbereitungsskripte erstellt und als Dateien mit dem System ausgeliefert;
+zu jeder Datei gehört eine Metadatendatei mit Quelle, Lizenz,
+Prüfdatum und Zeitraum. Die Fallzahlen aus OpenDengue liegen ebenfalls als
+Datei vor. Beide Wege führen zu Tabellen derselben Form, die der ETL-Kern
+gleich weiterverarbeitet.
+
+\paragraph{Betrieb.} Oberfläche und Backend werden gemeinsam in einem
+Container gebaut und bei einem Cloud-Anbieter betrieben; das Backend liefert
+die Oberfläche selbst aus. Forschende benötigen damit nur einen Browser und
+die Adresse des Systems.
+
+\section{Rolle des Sprachmodells}\label{sec:llm-rolle}
+
+Das Sprachmodell wird an vier Stellen eingesetzt. Für jede Stelle legt der
+Entwurf fest, was das Modell liefern darf und wie seine Antwort geprüft wird
+(Tabelle~\ref{tab:llm-rollen}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{3.2cm}p{4.4cm}p{6.2cm}@{}}
+\toprule
+Aufgabe & Ausgabe des Modells & Absicherung \\
+\midrule
+Freitext-Anfrage übersetzen (FR-01) &
+  Felder des Anfrageformulars als JSON &
+  nur Werte aus vorgegebenen Listen; jeder andere Wert wird verworfen und
+  dem Nutzer gemeldet; das Formular bleibt vor dem Start editierbar \\
+Spalten einer hochgeladenen Datei erkennen &
+  Name der Datums- und der Fallzahlspalte &
+  nur Namen, die in der Datei tatsächlich vorkommen; erst versucht das System
+  eine regelbasierte Erkennung, das Modell nur, wenn diese scheitert \\
+Verarbeitung erklären &
+  kurzer Text in einfacher Sprache &
+  beeinflusst keine Daten; ist das Modell nicht erreichbar, erscheint ein fester
+  Ersatztext, und die Ausgabe kennzeichnet die Herkunft der Erklärung \\
+Chat-Assistent &
+  Antworten auf Fragen zur Bedienung und zu den Ergebnissen; optional ein
+  Vorschlag für das Formular &
+  der Vorschlag durchläuft dieselbe Prüfung gegen die Listen wie die
+  Übersetzung; der Antworttext selbst wird nicht geprüft und berührt keine Daten \\
+\bottomrule
+\end{tabular}
+\caption{Aufgaben des Sprachmodells und ihre Absicherung}\label{tab:llm-rollen}
+\end{table}
+
+Die erste Aufgabe ist die wichtigste. Hier besteht die Gefahr, dass das
+Modell eine Krankheit, ein Land oder einen Zeitraum nennt, die nicht in der
+Anfrage stehen oder die das System nicht unterstützt, also eine
+Halluzination im Sinne von Abschnitt~\ref{sec:llm}. Der Entwurf
+begegnet dem mit zwei Schranken. Erstens erhält das Modell die zulässigen
+Werte als geschlossene Listen und die Anweisung, ein Feld leer zu lassen,
+wenn die Anfrage es nicht eindeutig bestimmt. Zweitens prüft das System die
+Antwort danach selbst: Werte außerhalb der Listen werden verworfen, und der
+Hinweis darauf erscheint im Formular. Was das Modell verstanden hat, sehen
+Forschende also als ausgefülltes Formular, bevor sie die Integration
+starten. Nur über den Chat-Assistenten lässt sich ein Vorschlag auch direkt
+ausführen; die geprüften Werte stehen dann ebenfalls im Formular und im
+Schrittprotokoll.
+
+Ist kein Sprachmodell verfügbar, bleibt das System bedienbar: Das Formular
+funktioniert ohne Modell, und Erklärungen und Chat-Antworten fallen auf feste Texte zurück.
+Lediglich die Freitext-Eingabe meldet dann einen Fehler, statt eine Anfrage
+zu raten.
+
+\section{Ablauf der Datenintegration}\label{sec:etl-ablauf}
+
+Abbildung~\ref{fig:etl} zeigt, wie aus einer Anfrage ein Datensatz entsteht.
+Die Schritte folgen dem ETL-Schema aus Abschnitt~\ref{sec:etl}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  etlstep/.style={draw, rounded corners=2pt, align=left, text width=9.2cm, inner sep=5pt, fill=gray!6},
+  phase/.style={font=\small\bfseries, align=right, text width=2.2cm},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  node distance=4mm]
+
+  \node[etlstep] (s0) {Anfrage prüfen: Krankheit, Land, Zeitraum, Variablen, Lags, Ebene (Land/Provinzen)};
+  \node[etlstep, below=of s0] (s1) {Fallzahlen, Klima- und Bevölkerungsdaten laden;
+    bei Lags früher beginnen (Lag-Puffer, FR-23)};
+  \node[etlstep, below=of s1] (s2) {Zeitlich harmonisieren: Stromgrößen summieren, Bestandsgrößen mitteln
+    bzw.\ interpolieren (FR-17, FR-20); Provinzen zusammenführen (FR-28)};
+  \node[etlstep, below=of s2] (s3) {Lags und gleitende Mittel bilden (FR-23); über die Periode
+    verknüpfen; Inzidenz je 100\,000 berechnen (FR-17)};
+  \node[etlstep, below=of s3] (s4) {Lücken erkennen und begründen (FR-26);
+    explorative Korrelationen (FR-19)};
+  \node[etlstep, below=of s4] (s5) {Tabelle mit Schritten, Quellen, Lizenzen und Version
+    ausgeben (FR-25); Erklärung durch das Sprachmodell};
+
+  \node[phase, left=3mm of s0] {Anfrage};
+  \node[phase, left=3mm of s1] {Extract};
+  \node[phase, left=3mm of s2, yshift=-5mm] {Transform};
+  \node[phase, left=3mm of s4] {Prüfen};
+  \node[phase, left=3mm of s5] {Load};
+
+  \foreach \a/\b in {s0/s1,s1/s2,s2/s3,s3/s4,s4/s5} \draw[arr] (\a) -- (\b);
+
+\end{tikzpicture}
+\caption{Ablauf von der Anfrage bis zum Datensatz; jeder Schritt wird protokolliert}\label{fig:etl}
+\end{figure}
+
+\paragraph{Extract.} Das System lädt die drei Datenarten getrennt. Sind
+Lags angefordert, beginnt es früher als der angefragte Zeitraum, damit auch
+die ersten Zeilen vollständige Lag-Werte erhalten; \textcite{lowe2021}
+verwenden zu diesem Zweck Klimadaten, die vor Beginn der Fallreihe liegen
+(S.~e211).
+
+\paragraph{Transform.} Zuerst werden alle Reihen auf dieselbe zeitliche
+Auflösung gebracht, wobei Strom- und Bestandsgrößen unterschiedlich
+behandelt werden (Abschnitt~\ref{sec:etl} und Kapitel~\ref{kap:anforderungen}).
+Auf Provinzebene werden Einheiten, die sich im Zeitraum geändert haben,
+zusammengeführt. Dann entstehen die Lag-Spalten, und alle Reihen werden über
+die gemeinsame Periode, auf Provinzebene zusätzlich über die Provinz, zu
+einer Tabelle verknüpft. Zuletzt berechnet das System die Inzidenz.
+
+\paragraph{Prüfen.} Bevor das Ergebnis ausgegeben wird, prüft das System die
+fertige Tabelle auf Lücken und ordnet jeder Lücke einen Grund zu, etwa
+\enquote{außerhalb des Zeitraums der Quelle} oder \enquote{von der Quelle nicht
+geliefert}. Außerdem berechnet es explorative Korrelationen
+zwischen Fallzahlen und Klimavariablen.
+
+\paragraph{Load.} Ziel ist kein Data Warehouse, sondern eine einzelne
+Analysetabelle mit einer Zeile je Region und Periode
+(Abschnitt~\ref{sec:etl}). Sie wird zusammen mit dem Schrittprotokoll,
+den Quellen, ihren Lizenzen und der Softwareversion an die Oberfläche
+übergeben und kann von dort exportiert werden. Zu jedem Schritt in
+Abbildung~\ref{fig:etl} schreibt das System einen Eintrag in dieses
+Protokoll; damit beschreibt der Export nicht nur die Daten, sondern auch, wie
+sie entstanden sind.
+
+\section{Reproduzierbarkeit}\label{sec:reproduzierbarkeit}
+
+Weil das Sprachmodell keine Daten berechnet, hängt das Ergebnis einer
+Anfrage nur von den Quelldaten und vom Programmcode ab. Beide sind im Export
+festgehalten: die Quellen mit ihren Lizenzen, der Code über die
+Softwareversion. Für die gebündelten Dateien ist der Stand der Daten
+eingefroren; bei Diensten, die live abgefragt werden, kann sich der Stand
+ändern, wenn der Anbieter seine Daten aktualisiert. Der Zwischenspeicher
+dient nur der Entlastung der externen Dienste und hält Ergebnisse 15 Minuten;
+er ändert keine Werte. Wie weit diese Reproduzierbarkeit in der Praxis
+trägt, prüft Kapitel~\ref{kap:evaluation}.
